@@ -85,7 +85,7 @@
         aria-label={t("move_up")}
         onclick={() => move(index, -1)}
       >
-        <Icon name="chevron-down" size={16} class="rotate-180" />
+        <Icon name="chevron-down" size={16} style="transform: rotate(180deg);" />
       </button>
       <button
         type="button"

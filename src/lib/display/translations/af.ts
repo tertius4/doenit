@@ -434,7 +434,7 @@ const af = {
   datepicker_choose_date: "Kies 'n datum",
   checklist: "Afmerklys",
   checklist_item: "Item",
-  add_checklist_item: "Voeg 'n item by",
+  add_checklist_item: "Voeg 'n sub-taak by",
   checklist_empty: "Hierdie taak het geen items nie.",
   move_up: "Skuif op",
   move_down: "Skuif af",

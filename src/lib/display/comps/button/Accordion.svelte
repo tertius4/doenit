@@ -62,7 +62,11 @@
       </div>
 
       {#if !disabled || loading}
-        <Icon name="chevron-down" class="{compact ? 'text-md' : 'text-xl'} {show ? 'rotate-180' : ''}" />
+        <Icon
+          name="chevron-down"
+          class={compact ? "text-md" : "text-xl"}
+          style="transform: {show ? 'rotate(180deg)' : 'none'};"
+        />
       {/if}
     </button>
 
