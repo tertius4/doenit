@@ -116,10 +116,13 @@ export default class BaseTable<T> {
 
     const results = await Promise.all(updates.map(({ id, changes }) => this.update(id, changes)));
 
-    const ok = results.every((result) => result.ok);
-    if (!ok) return { ok: false, error: "One or more updates failed" };
+    const values: T[] = [];
+    for (const result of results) {
+      if (!result.ok) return { ok: false, error: "One or more updates failed" };
+      values.push((result as { ok: true; value: T }).value);
+    }
 
-    return { ok: true, value: results.map(({ value }) => value) };
+    return { ok: true, value: values };
   }
 
   async remove(id: string): AsyncResult {

@@ -234,7 +234,7 @@ declare global {
       updated_at: string;
     }
     // Basic User info - could be the device (before any logins).
-    type User = DB.MetaDataShared & Domain.User;
+    type User = DB.MetaDataPrivate & Partial<DB.MetaDataShared> & Domain.User;
     // User preferences - could be the device (before any logins).
     type Settings = DB.MetaDataPrivate & Domain.Settings;
     type SyncQueueItem = DB.MetaDataPrivate & Domain.SyncQueueItem;

@@ -143,7 +143,7 @@
   }
 </script>
 
-{#snippet avatar(member, selected, size)}
+{#snippet avatar(/** @type {ListMember | null | undefined} */ member, /** @type {boolean} */ selected, /** @type {string} */ size)}
   <span
     class={[
       "rounded-full flex items-center justify-center font-semibold shrink-0 box-border",

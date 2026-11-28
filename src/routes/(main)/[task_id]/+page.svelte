@@ -29,12 +29,12 @@
   const redirect_to = $derived(page.url.searchParams.get("redirect") || "/");
 
   /**
-   * @param {DB.Task} task
+   * @param {DB.Task | Domain.Task} task
    * @returns {AsyncResult}
    */
   async function handleUpdateTask(task) {
     task.archived = archived;
-    const result = await Api.task.updateTask(task);
+    const result = await Api.task.updateTask(/** @type {DB.Task} */ (task));
     if (!result.ok) return result;
 
     navHistory.back(redirect_to);

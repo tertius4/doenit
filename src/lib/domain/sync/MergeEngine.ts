@@ -28,7 +28,7 @@ class MergeEngine {
       // A personal document is this user's here, whatever local id the device that made it uses.
       if (isPersonalScope(scope_id) && context.user) known.owner_id = context.user.id;
 
-      const result = await collection.createRaw(known);
+      const result = await collection.createRaw(known as any);
       if (!result.ok) console.warn(`[MergeEngine] Could not store ${remote.collection}:${remote.id}:`, result.error);
       return;
     }
@@ -36,7 +36,7 @@ class MergeEngine {
     // Collections without field times keep whole-document last-writer-wins.
     if (!("field_times" in fields)) {
       if (shouldApplyRemote(local, known)) {
-        const result = await collection.updateRaw(known.id, known);
+        const result = await collection.updateRaw(known.id, known as any);
         if (!result.ok) console.warn(`[MergeEngine] Could not update ${remote.collection}:${remote.id}:`, result.error);
       }
       return;

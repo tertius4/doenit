@@ -21,7 +21,7 @@
   const is_other = $derived(number > 1);
   const label = $derived.by(() => {
     if (!interval) return t("no_repeat");
-    if (is_other) return t("every") + ` ${number} ` + t(REVERSE_INTERVAL_MAP[interval] || "");
+    if (is_other) return t("every") + ` ${number} ` + (REVERSE_INTERVAL_MAP[interval] || "");
     return interval_options[interval];
   });
   let is_dialog_open = $state(false);

@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 const codeSplitting = () => {
   return {
     name: "split-heavy-dependencies",
+    /** @param {{ name: string }} environment */
     applyToEnvironment: (environment) => environment.name === "client",
     config() {
       return {

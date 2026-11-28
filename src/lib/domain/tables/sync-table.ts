@@ -117,7 +117,7 @@ export default class Table<T> extends BaseTable<T & DB.MetaDataShared> {
   }
 
   async remove(id: string): AsyncResult {
-    const result = await this.update(id, { soft_deleted: true } as Partial<T>);
+    const result = await this.update(id, { soft_deleted: true } as unknown as Partial<T>);
     if (!result.ok) return result;
 
     return { ok: true };

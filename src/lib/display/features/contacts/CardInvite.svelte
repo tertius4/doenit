@@ -5,6 +5,8 @@
   import toast from "$display/toast/toast.svelte";
   import t from "$display/translate";
 
+  /** @typedef {import("$display/translate").TranslationKey} TranslationKey */
+
   /**
    * @typedef {Object} Props
    * @property {string} id
@@ -28,7 +30,7 @@
     else result = await Api.invites.cancel(id);
 
     is_loading = false;
-    if (!result.ok) toast.error(t(result.error));
+    if (!result.ok) toast.error(t(/** @type {TranslationKey} */ (result.error)));
   }
 
   const status_label = {
