@@ -6,6 +6,7 @@
   import Contacts from "./comps/Contacts.svelte";
   import Icon from "$display/comps/Icon.svelte";
   import { wait } from "$lib";
+  import { is_web } from "$services/platform";
   import t from "$display/translate";
   import { onMount } from "svelte";
   import ModalSendInvite from "$display/comps/modal/ModalSendInvite.svelte";
@@ -35,8 +36,11 @@
   <button
     type="button"
     onclick={() => (show_invite_modal = true)}
-    class="fixed right-4 z-40 flex h-15 w-15 items-center justify-center rounded-full bg-primary shadow-lg"
-    style="bottom: calc(89px + env(safe-area-inset-bottom));"
+    class={[
+      "fixed bottom-[calc(89px+env(safe-area-inset-bottom))] right-4 z-40 flex h-15 w-15 items-center justify-center rounded-full bg-primary shadow-lg",
+      // Web desktop has no footer (the Sidebar replaces it), so sit in the screen's bottom-right corner.
+      is_web && "lg:right-6 lg:bottom-6",
+    ]}
     aria-label={t("send_invite")}
   >
     <Icon name="user-plus" size={28} class="text-white" />
