@@ -444,6 +444,7 @@ const af = {
   convert_leaves_list_unnamed: "Dit sal nie meer deel van sy lys wees nie.",
   convert_same_members: "Die projek kry dieselfde lede.",
   convert: "Skakel om",
+  advanced_options: "Gevorderde opsies",
   after_task: "Na taak",
   after_task_none: "Geen: begin dadelik",
   after_task_hint: "Hierdie taak wag totdat die gekose taak klaar is. Tot dan wys dit nie op die tuisskerm nie.",

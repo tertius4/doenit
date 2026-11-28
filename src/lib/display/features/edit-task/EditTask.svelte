@@ -119,13 +119,6 @@
 
   <SelectAssignee scope_id={scope_id ?? undefined} bind:value={task.assigned_firebase_uid} />
 
-  <SelectAfterTask
-    bind:value={task.after_task_id}
-    list_id={task.list_id}
-    {task_id}
-    date={task.start_date || task.due_date}
-  />
-
   <div class="w-full">
     <label class="font-semibold" for="date">{date_title}</label>
     <DatePicker bind:start={task.start_date} bind:end={task.due_date} bind:is_open={is_date_picker_open} />
@@ -174,6 +167,13 @@
       </Button>
     </div>
   </div>
+
+  <SelectAfterTask
+    bind:value={task.after_task_id}
+    list_id={task.list_id}
+    {task_id}
+    date={task.start_date || task.due_date}
+  />
 
   <PhotoGallery
     bind:photo_ids={task.photo_ids}

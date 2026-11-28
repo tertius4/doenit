@@ -445,6 +445,7 @@ const en: Record<keyof typeof af, string> = {
   convert_leaves_list_unnamed: "It will no longer be part of its list.",
   convert_same_members: "The project gets the same members.",
   convert: "Convert",
+  advanced_options: "Advanced options",
   after_task: "After task",
   after_task_none: "None: start right away",
   after_task_hint: "This task waits until the chosen task is done. Until then it doesn't show on the home screen.",
