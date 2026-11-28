@@ -11,11 +11,15 @@ import { visible$ } from "./visible";
 /**
  * Fills `list` with the lists the current user can see. Use as `onMount(View.lists.getList(list))`.
  * @param {AL.ListListItem[]} list
+ * @param {() => void} [onloaded] Called after every emission, so a page can tell "still loading" from "empty".
  * @returns {() => () => void}
  */
-export function getList(list) {
+export function getList(list, onloaded) {
   return () => {
-    const subscription = subscribeListList().subscribe((data) => list.splice(0, list.length, ...data));
+    const subscription = subscribeListList().subscribe((data) => {
+      list.splice(0, list.length, ...data);
+      onloaded?.();
+    });
     return () => subscription.unsubscribe();
   };
 }

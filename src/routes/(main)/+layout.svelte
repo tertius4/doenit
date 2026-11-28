@@ -152,7 +152,7 @@
         {/if}
 
         {#await data.ready}
-          <div class="min-h-[50dvh] flex items-center justify-center">
+          <div class="fixed inset-0 pointer-events-none flex items-center justify-center">
             <Icon name="loading" class="animate-spin text-2xl" />
           </div>
         {:then ok}
