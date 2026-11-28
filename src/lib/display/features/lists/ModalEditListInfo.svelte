@@ -13,7 +13,9 @@
    * @prop {string} [description=""]
    * @prop {boolean} [completable=false]
    * @prop {string | null} [target_date=null]
-   * @prop {(values: { name: string, description: string, completable: boolean, target_date: string | null }) => Promise<{ ok: boolean, error?: string }> | { ok: boolean, error?: string }} [onsubmit]
+   * @prop {string | null} [icon=null]
+   * @prop {string | null} [color=null]
+   * @prop {(values: { name: string, description: string, completable: boolean, target_date: string | null, icon: string | null, color: string | null }) => Promise<{ ok: boolean, error?: string }> | { ok: boolean, error?: string }} [onsubmit]
    * @prop {() => *} [onclose]
    */
 
@@ -24,6 +26,8 @@
     description = "",
     completable = false,
     target_date = null,
+    icon = null,
+    color = null,
     onsubmit,
     onclose,
   } = $props();
@@ -33,6 +37,10 @@
   let local_completable = $state(false);
   /** @type {string | null} */
   let local_target_date = $state(null);
+  /** @type {string | null} */
+  let local_icon = $state(null);
+  /** @type {string | null} */
+  let local_color = $state(null);
   let error_message = $state("");
   let name_invalid = $state(false);
   let is_loading = $state(false);
@@ -46,6 +54,8 @@
       local_description = description;
       local_completable = completable;
       local_target_date = target_date;
+      local_icon = icon;
+      local_color = color;
       clearError();
     });
   });
@@ -70,7 +80,9 @@
       local_name.trim() === name &&
       local_description.trim() === description &&
       local_completable === completable &&
-      local_target_date === target_date;
+      local_target_date === target_date &&
+      local_icon === icon &&
+      local_color === color;
     if (unchanged) {
       open = false;
       return;
@@ -83,6 +95,8 @@
         description: local_description,
         completable: local_completable,
         target_date: local_completable ? local_target_date : null,
+        icon: local_icon,
+        color: local_color,
       });
       if (!result.ok) return (error_message = result.error ?? t("something_went_wrong"));
 
@@ -101,6 +115,8 @@
     bind:description={local_description}
     bind:completable={local_completable}
     bind:target_date={local_target_date}
+    bind:icon={local_icon}
+    bind:color={local_color}
     error={error_message}
     {name_invalid}
     onedit={clearError}

@@ -183,7 +183,40 @@
   --color-tertiary-950: #411209;
 }
 
+/* List colours (logic/list-style.ts). Plain :root, not @theme: no utility class names them, so Tailwind would drop
+   them from the build. The light theme below has darker shades. */
+:root {
+  --color-list-blou: #2f97c1;
+  --color-list-oranje: #f26419;
+  --color-list-groen: #2fa36b;
+  --color-list-geel: #d9a521;
+  --color-list-pers: #8b6fd6;
+  --color-list-pienk: #d9578f;
+  --color-list-rooi: #e05252;
+  --color-list-grys: #8a8a96;
+
+  /* Form fields (.field below) */
+  --color-input: var(--color-bg-2);
+  --color-input-text: var(--color-text-0);
+  --color-placeholder: #9a9aa6;
+}
+
 [data-theme="light"] {
+  /* Form fields: white, so dark text and a light placeholder are easy to tell apart. */
+  --color-input: #ffffff;
+  --color-input-text: var(--color-primary-900);
+  --color-placeholder: #8f8f8f;
+
+  /* List colours: darker, so an icon or letter on its tint stays readable on a light card. */
+  --color-list-blou: #1f7aa0;
+  --color-list-oranje: #c24a0c;
+  --color-list-groen: #23824f;
+  --color-list-geel: #946e06;
+  --color-list-pers: #6c51bf;
+  --color-list-pienk: #b83f72;
+  --color-list-rooi: #c23a3a;
+  --color-list-grys: #63636e;
+
   /* v5 */
   /* Background layers */
   --color-bg-0: var(--color-primary-100); /* page */
@@ -382,6 +415,10 @@
   textarea {
     user-select: text;
   }
+  ::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
+  }
   button:disabled {
     cursor: not-allowed;
   }
@@ -405,6 +442,28 @@
     ::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
+  }
+}
+
+/* A text field. The focus mark is a border colour, not a Tailwind ring: the ring is a box-shadow built from @property
+   variables, which older Android WebViews don't have, so it never showed there. */
+@layer components {
+  .field {
+    background-color: var(--color-input);
+    color: var(--color-input-text);
+    border: 1.5px solid var(--color-border-0);
+    border-radius: 0.75rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field:focus,
+  .field:focus-visible {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-error);
   }
 }

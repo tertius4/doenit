@@ -1,70 +1,63 @@
 <script>
-  import Tag from "$display/comps/button/Tag.svelte";
   import Icon from "$display/comps/Icon.svelte";
-  import { slide } from "svelte/transition";
   import { goto } from "$app/navigation";
   import t from "$display/translate";
+  import ListBadge from "./ListBadge.svelte";
   import ProjectProgress from "./ProjectProgress.svelte";
 
   /**
+   * A list on the lists page, as a card in a two-column grid: its badge and open tasks (or a project's progress) on
+   * top, the name below, and the members or the progress bar at the bottom. A completed project is dimmed.
+   *
    * @typedef {Object} Props
    * @property {AL.ListListItem} list
    */
 
   /** @type {Props} */
   const { list } = $props();
+
+  const total = $derived(list.done_count + list.task_count);
+  const members = $derived(list.members.map((member) => member.name).join(", "));
 </script>
 
 <button
   type="button"
-  in:slide
   onclick={() => goto(`/lists/${list.id}`)}
-  class="relative w-full flex items-center gap-3 bg-surface rounded-lg px-3 py-2 text-left active:bg-card transition-colors"
+  class={[
+    "w-full min-h-34 flex flex-col gap-2.5 bg-surface rounded-2xl p-3 text-left active:bg-card transition-colors",
+    list.completed_at && "opacity-60",
+  ]}
 >
-  <div class="flex-1">
-    <h1 class="text-secondary-400 font-semibold text-lg truncate pr-20 flex items-center gap-1.5">
-      {#if list.completable}<Icon name="folder" size={16} class="shrink-0" />{/if}
-      <span class="truncate">{list.name}</span>
-    </h1>
+  <span class="w-full flex items-start gap-2">
+    <ListBadge icon={list.icon} color={list.color} name={list.name} />
+    {#if list.completable}
+      <span class="ml-auto font-mono font-semibold text-sm text-muted pt-0.5">{list.done_count}/{total}</span>
+    {:else}
+      <span class="ml-auto font-mono font-semibold text-xl leading-none" aria-label="{list.task_count} {t('tasks')}">
+        {list.task_count}
+      </span>
+    {/if}
+  </span>
 
-    <p class="text-sm text-muted truncate empty:hidden mt-px">{list.description}</p>
+  <span class="w-full font-semibold text-md leading-tight line-clamp-2 wrap-break-word">{list.name}</span>
+
+  <span class="w-full mt-auto flex flex-col gap-1.5 min-w-0">
+    {#if list.completable}
+      <ProjectProgress
+        done={list.done_count}
+        open={list.task_count}
+        target_date={list.target_date}
+        completed_at={list.completed_at}
+        color={list.color}
+        show_count={false}
+      />
+    {/if}
     <!-- Only a shared list shows who is in it; a private list has no mark. -->
     {#if list.is_shared}
-      <div class="flex gap-1 font-medium text-sm mt-1">
-        <Icon name="users" size={16} />
-
-        {#each list.members as member, i}
-          {#if !!i}<span>, </span>{/if}
-          <div class="flex gap-1 items-center justify-center truncate" title={member.name}>
-            {#if member.is_admin}
-              <Icon name="crown" size={12} />
-            {/if}
-            {member.name}
-          </div>
-        {/each}
-      </div>
+      <span class="flex items-center gap-1.5 text-sm text-muted min-w-0" title={members}>
+        <Icon name="users" size={14} class="shrink-0" />
+        <span class="truncate">{members}</span>
+      </span>
     {/if}
-
-    {#if list.completable}
-      <div class="mt-2">
-        <ProjectProgress
-          done={list.done_count}
-          open={list.task_count}
-          target_date={list.target_date}
-          completed_at={list.completed_at}
-        />
-      </div>
-    {/if}
-  </div>
-
-  <div class="absolute top-2 right-2 flex flex-col items-end gap-1 shrink-0">
-    {#if !list.completable}
-      <Tag>
-        <span class="capitalize text-xs font-bold text-secondary-300">
-          {list.task_count}
-          {list.task_count === 1 ? t("task") : t("tasks")}
-        </span>
-      </Tag>
-    {/if}
-  </div>
+  </span>
 </button>

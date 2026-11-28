@@ -77,6 +77,10 @@ declare global {
       target_date?: string | null;
       /** Set once the project is completed by hand. */
       completed_at?: string | null;
+      /** An id from LIST_ICONS; null: the first letter of the name. */
+      icon?: string | null;
+      /** An id from LIST_COLORS; null: grey. */
+      color?: string | null;
     }
 
     interface Member {
@@ -295,7 +299,9 @@ declare global {
       name: string;
       task_count: number;
       is_shared: boolean;
-      icon: string;
+      /** The list's own icon and colour (logic/list-style.ts); both null for the Inbox. */
+      icon: string | null;
+      color: string | null;
     }
 
     interface MainPageTask {
@@ -377,6 +383,8 @@ declare global {
       completable: boolean;
       target_date: string | null;
       completed_at: string | null;
+      icon: string | null;
+      color: string | null;
       members: { name: string; is_admin?: boolean; is_me?: boolean }[];
     }
   }

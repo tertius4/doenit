@@ -8,6 +8,7 @@ import { NotificationService } from "$logic/notifications/NotificationService";
 import { stableId } from "$domain/sync/scopes";
 import { projectFromTask } from "$logic/checklist";
 import { detach } from "$logic/chains";
+import { cleanColor, cleanIcon } from "$logic/list-style";
 
 export const save = apiLogger(saveListHandler);
 export const remove = apiLogger(deleteListHandler);
@@ -36,6 +37,8 @@ async function saveListHandler({
   description,
   completable = false,
   target_date = null,
+  icon = null,
+  color = null,
 }: Partial<DB.List>): AsyncResult<DB.List> {
   try {
     const list_name = name?.trim();
@@ -48,12 +51,13 @@ async function saveListHandler({
     const project = completable
       ? { completable: true, target_date: target_date || null }
       : { completable: false, target_date: null, completed_at: null };
+    const look = { icon: cleanIcon(icon), color: cleanColor(color) };
 
     if (id) {
       const admin = await requireAdmin(id);
       if (!admin.ok) return admin;
 
-      return DB.list.update(id, { name: list_name, description: list_description, ...project });
+      return DB.list.update(id, { name: list_name, description: list_description, ...project, ...look });
     }
 
     return DB.list.create({
@@ -62,6 +66,7 @@ async function saveListHandler({
       scope_id: null,
       completed_at: null,
       ...project,
+      ...look,
     });
   } catch (err) {
     const error = err instanceof Error ? err.message : JSON.stringify(err);

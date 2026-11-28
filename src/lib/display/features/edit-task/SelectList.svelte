@@ -5,6 +5,7 @@
   import ModalHeader from "$display/comps/modal/ModalHeader.svelte";
   import ModalList from "$display/comps/modal/ModalList.svelte";
   import OptionList from "./OptionList.svelte";
+  import ListBadge from "$display/features/lists/ListBadge.svelte";
   import View from "$display/view";
   import { onMount } from "svelte";
   import { INBOX_ID, wait } from "$lib";
@@ -58,7 +59,13 @@
       class="text-left bg-card h-12 p-2 w-full border border-default rounded-lg appearance-none outline-none focus:ring ring-primary pr-12 flex items-center gap-2"
       onclick={() => (is_open = true)}
     >
-      <Icon name={selected?.icon ?? "tasks"} size={18} class="shrink-0 text-muted" />
+      <ListBadge
+        icon={selected?.icon}
+        color={selected?.color}
+        name={selected?.name}
+        inbox={selected_id === INBOX_ID}
+        size="sm"
+      />
       <span class="truncate">{selected?.name ?? t("inbox")}</span>
     </button>
 
@@ -78,7 +85,8 @@
       <OptionList
         is_selected={option.id === selected_id}
         label={option.name}
-        icon={option.icon}
+        list={option}
+        icon={option.is_shared ? "users" : undefined}
         onclick={() => select(option.id, option.is_shared)}
       />
     {/each}
