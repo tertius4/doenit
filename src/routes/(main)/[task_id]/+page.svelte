@@ -100,7 +100,7 @@
 
 <ButtonDelete
   ondelete={deleteTask}
-  class="fixed p-4"
+  class="fixed z-30 p-4"
   style="top: env(safe-area-inset-top); right: env(safe-area-inset-right);"
 />
 <SaveChanges task_id={task.id} changed={task} onsave={handleUpdateTask} oncancel={handleCancel} />
