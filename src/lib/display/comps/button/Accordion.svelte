@@ -8,6 +8,7 @@
    * @property {string} label
    * @property {boolean} [loading=false]
    * @property {boolean} [show=false]
+   * @property {boolean} [compact=false] - Smaller padding and text, for use inside forms.
    * @property {boolean} [disabled=false]
    * @property {string} [disabled_message=""] - Explains why it is disabled; shown on tapping the (i) button.
    * @property {import("svelte").Snippet} children
@@ -21,6 +22,7 @@
     disabled = false,
     disabled_message = "",
     loading,
+    compact = false,
     ...rest
   } = $props();
 
@@ -43,7 +45,9 @@
       onclick={toggle}
       {disabled}
       class={{
-        "focus:outline-none w-full p-4 flex items-center justify-between rounded-lg transition-colors": true,
+        "focus:outline-none w-full flex items-center justify-between rounded-lg transition-colors": true,
+        "p-4": !compact,
+        "px-3 py-2": compact,
         "cursor-not-allowed": disabled,
         "hover:bg-card active:bg-card": !disabled,
       }}
@@ -54,11 +58,11 @@
         {:else if disabled}
           <Icon name="lock" class="text-lg" size={18} />
         {/if}
-        <span class="font-semibold text-lg">{label}</span>
+        <span class={["font-semibold", !compact && "text-lg"]}>{label}</span>
       </div>
 
       {#if !disabled || loading}
-        <Icon name="chevron-down" class="text-xl {show ? 'rotate-180' : ''}" />
+        <Icon name="chevron-down" class="{compact ? 'text-md' : 'text-xl'} {show ? 'rotate-180' : ''}" />
       {/if}
     </button>
 
@@ -80,7 +84,7 @@
   {/if}
 
   {#if show && !disabled}
-    <div transition:slide class="px-4 pb-4 space-y-3">
+    <div transition:slide class={["space-y-3", compact ? "px-3 pb-3" : "px-4 pb-4"]}>
       {@render children()}
     </div>
   {/if}

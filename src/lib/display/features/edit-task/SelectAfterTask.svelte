@@ -41,7 +41,7 @@
 </script>
 
 {#if options.length || value}
-  <Accordion label={t("advanced_options")} bind:show={show_advanced}>
+  <Accordion compact label={t("advanced_options")} bind:show={show_advanced}>
     <div>
       <label class="font-semibold" for="after_task">{t("after_task")}</label>
       <div class="border border-default h-12 bg-card rounded-lg w-full flex">
