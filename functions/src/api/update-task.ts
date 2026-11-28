@@ -1,5 +1,6 @@
 import { type Result } from "../shared/result";
 import { deepClone } from "../shared/clone";
+import { emailsOf, notifyAssigned, resolveAssignee } from "./assignee";
 import { type Access, findTask, scopeOfList, stampChange, tasksOfList, writeItem, writeTaskChanges } from "./store";
 import { type PublicTask, markDone, nextRepeatDates, parseTask, toPublicTask, toTaskBody } from "./task-fields";
 import { detach, isChainHead, restartChain } from "./chain";
@@ -24,11 +25,21 @@ export async function updateTask(access: Access, id: string, body: unknown): Pro
   const { scope_id } = found;
   const task = deepClone(found.task);
 
-  const current = toPublicTask(task);
+  const current_email = (await emailsOf([task.assigned_firebase_uid])).get(task.assigned_firebase_uid ?? "") ?? null;
+  const current = toPublicTask(task, current_email);
 
   const parsed = parseTask({ ...toTaskBody(current), ...changes });
   if (!parsed.ok) return parsed;
-  const { list_id, ...fields } = parsed.value!;
+  const { list_id, assignee, ...fields } = parsed.value!;
+
+  let new_assignee: string | null = null;
+  if (assignee !== current.assignee) {
+    const assigned = await resolveAssignee(access, scope_id, assignee);
+    if (!assigned.ok) return assigned;
+
+    new_assignee = assigned.value ?? null;
+    task.assigned_firebase_uid = new_assignee;
+  }
 
   if (list_id !== current.list_id) {
     const target_scope = await scopeOfList(access, list_id);
@@ -54,6 +65,9 @@ export async function updateTask(access: Access, id: string, body: unknown): Pro
 
   const stamped = stampChange(found.task, task);
   await writeItem(scope_id, stamped);
+  if (new_assignee && new_assignee !== access.uid) {
+    await notifyAssigned(new_assignee, stamped);
+  }
 
   if (is_completion && list_id === current.list_id) {
     // A repeating chain that is now done starts over, as in the app.
@@ -70,8 +84,8 @@ export async function updateTask(access: Access, id: string, body: unknown): Pro
       })),
     );
     const head_change = restart.find((change) => change.id === id);
-    if (head_change) return { ok: true, value: toPublicTask({ ...stamped, ...head_change, archived: false }) };
+    if (head_change) return { ok: true, value: toPublicTask({ ...stamped, ...head_change, archived: false }, assignee) };
   }
 
-  return { ok: true, value: toPublicTask(stamped) };
+  return { ok: true, value: toPublicTask(stamped, assignee) };
 }

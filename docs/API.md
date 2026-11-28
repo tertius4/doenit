@@ -81,6 +81,7 @@ Every endpoint that returns a task uses this shape:
   "list_id": null,
   "repeat": { "interval": "monthly", "every": 1 },
   "checklist": [{ "id": "c1a…", "text": "Kontroleer die bedrag", "done": false }],
+  "assignee": null,
   "after_task_id": null,
   "completed": false,
   "completed_at": null,
@@ -92,6 +93,7 @@ Every endpoint that returns a task uses this shape:
 - `start_date` holds the task's date. `due_date` is only set when the task spans a date range (then `start_date` is the start).
 - `list_id` is the list the task is in, or `null` for the Inbox.
 - `repeat` is `null` for a task that doesn't repeat. See [Repeating tasks](#repeating-tasks).
+- `assignee` is the e-mail of the member of a shared list the task is assigned to, or `null`. See [Assigning tasks](#assigning-tasks).
 - `after_task_id` is the task this one waits on, in the same list, or `null`. It is set in the app ("After task") and can't be sent to the API. When you complete the first task of a repeating chain, it comes back on its next date only once every task in the chain is done; then the whole chain starts over, as in the app. Moving a task to another list or deleting it takes it out of its chain: the task after it then waits on the task before it.
 - `checklist` holds the items to tick off inside the task, in order. It is `[]` for a task without items. See [Checklists](#checklists).
 - `completed` is `true` once the task is done. A repeating task never stays completed: completing it moves it on to its next date, as in the app. `completed_at` then shows when it was last done.
@@ -110,6 +112,7 @@ These are the fields you can send with `POST` (create) and `PATCH` (change).
 | `list_id` | string | no | A list of yours, or a shared list you belong to. In Doenit, open the list, tap its name and then **Copy list ID**. Leave it out (or send `null`) for the Inbox. | `"3f2c…"` |
 | `repeat` | object | no | Makes the task repeat. Needs a `due_date` or `start_date`. See [Repeating tasks](#repeating-tasks). | `{"interval": "weekly"}` |
 | `checklist` | array | no | Up to 100 items of `{ "text", "done" }`. See [Checklists](#checklists). | `[{"text": "Melk"}]` |
+| `assignee` | string | no | The e-mail of a member of the shared list. `null` removes the assignee. See [Assigning tasks](#assigning-tasks). | `"anna@example.com"` |
 
 Any other field is rejected with a `400`, so typos are caught early.
 
@@ -195,6 +198,19 @@ Add `?include_completed=true` to include completed tasks.
 curl https://africa-south1-doenit2.cloudfunctions.net/api/v1/tasks \
   -H "Authorization: Bearer dk_YOUR_KEY"
 ```
+
+## Assigning tasks
+
+Send `assignee` with the e-mail address of a member of the task's shared list, as `POST` or `PATCH`:
+
+```json
+{ "name": "Koop melk", "list_id": "3f2c…", "assignee": "anna@example.com" }
+```
+
+- Only tasks in a shared list can be assigned. A task in a private list or the Inbox with an `assignee` gets a `400`.
+- The person must be a member of that list; otherwise you get a `400`.
+- Send `"assignee": null` with `PATCH` to remove the assignee.
+- Assigning someone else sends them the same "New task assigned" notification (and push) as the app does. Assigning yourself doesn't.
 
 ## Change a task
 

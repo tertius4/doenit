@@ -1,4 +1,5 @@
 import { type Result } from "../shared/result";
+import { emailsOf } from "./assignee";
 import { type Access, itemsOf } from "./store";
 import { type PublicTask, type StoredTask, toPublicTask } from "./task-fields";
 
@@ -12,12 +13,11 @@ export async function listTasks(access: Access, include_completed: boolean): Pro
       if (!include_completed) query = query.where("archived", "==", false);
 
       const snap = await query.get();
-      return snap.docs
-        .map((doc) => doc.data() as StoredTask)
-        .filter((task) => !task.soft_deleted && task.name)
-        .map((task) => toPublicTask(task));
+      return snap.docs.map((doc) => doc.data() as StoredTask).filter((task) => !task.soft_deleted && task.name);
     }),
   );
 
-  return { ok: true, value: per_scope.flat() };
+  const tasks = per_scope.flat();
+  const emails = await emailsOf(tasks.map((task) => task.assigned_firebase_uid));
+  return { ok: true, value: tasks.map((task) => toPublicTask(task, emails.get(task.assigned_firebase_uid ?? "") ?? null)) };
 }

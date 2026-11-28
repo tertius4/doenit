@@ -3,7 +3,7 @@ import { type Result } from "../shared/result";
 
 /** Year first only (never 05/06/2026), optional time; seconds and a timezone (Z, +02:00) may follow and are ignored. */
 const DATE_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i;
-const TASK_FIELDS = ["name", "description", "due_date", "start_date", "important", "list_id", "repeat", "checklist"];
+const TASK_FIELDS = ["name", "description", "due_date", "start_date", "important", "list_id", "repeat", "checklist", "assignee"];
 /** Same limits as the app's task schema. */
 const MAX_CHECKLIST_ITEMS = 100;
 const MAX_CHECKLIST_TEXT = 300;
@@ -65,6 +65,8 @@ export type PublicTask = {
   list_id: string | null;
   repeat: { interval: string; every?: number; days?: string[] } | null;
   checklist: ChecklistItem[];
+  /** E-mail of the assigned member of a shared list. */
+  assignee: string | null;
   /** The task this one waits on (read only). */
   after_task_id: string | null;
   completed: boolean;
@@ -73,8 +75,10 @@ export type PublicTask = {
   updated_at: string;
 };
 
-export function toPublicTask(task: StoredTask): PublicTask {
+/** `assignee` is the e-mail of `assigned_firebase_uid`, which the caller looks up (see assignee.ts). */
+export function toPublicTask(task: StoredTask, assignee: string | null = null): PublicTask {
   return {
+    assignee,
     id: task.id,
     name: task.name,
     description: task.description ?? "",
@@ -103,7 +107,8 @@ function toPublicRepeat(task: StoredTask): PublicTask["repeat"] {
   return repeat;
 }
 
-export function parseTask(body: unknown): Result<TaskInput> {
+/** `assignee` (an e-mail) is not stored as is: the caller resolves it to `assigned_firebase_uid`. */
+export function parseTask(body: unknown): Result<TaskInput & { assignee: string | null }> {
   const bad = (error: string) => ({ ok: false, error, status_code: 400 }) as const;
 
   if (!body || typeof body !== "object" || Array.isArray(body)) return bad("Body must be a JSON object");
@@ -157,6 +162,9 @@ export function parseTask(body: unknown): Result<TaskInput> {
   const list_id = optionalString("list_id", 50);
   if (!list_id.ok) return list_id;
 
+  const assignee = optionalString("assignee", 200);
+  if (!assignee.ok) return assignee;
+
   const repeat = parseRepeat(input.repeat, !!(due_date.value || start_date.value));
   if (!repeat.ok) return repeat;
 
@@ -172,6 +180,7 @@ export function parseTask(body: unknown): Result<TaskInput> {
       start_date: start_date.value ?? null,
       important: input.important === true,
       list_id: list_id.value ?? null,
+      assignee: assignee.value?.toLowerCase() ?? null,
       ...repeat.value!,
       checklist: checklist.value!,
     },
@@ -333,6 +342,6 @@ function nextDate(value: string | null, task: StoredTask): string | null {
 
 /** The public fields of a stored task, so a PATCH can be merged onto it and validated as a whole. */
 export function toTaskBody(task: PublicTask): Record<string, unknown> {
-  const { name, description, due_date, start_date, important, list_id, repeat, checklist } = task;
-  return { name, description, due_date, start_date, important, list_id, repeat, checklist };
+  const { name, description, due_date, start_date, important, list_id, repeat, checklist, assignee } = task;
+  return { name, description, due_date, start_date, important, list_id, repeat, checklist, assignee };
 }
