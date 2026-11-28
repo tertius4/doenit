@@ -142,6 +142,13 @@ Sien [afdeling 7](#7-plaaslike-data).
   later uitgevoer word. Die gebruiker se **eie** verwydering gaan laaste, want dit trek die toegang in wat nodig is om
   die res van die scope te stuur. `deleteGroupHandler` hou dieselfde volgorde (`groups.ts:100`). Enigeen wat self lid
   is, mag een scope op 'n slag vir 'n ander wysig (`isMemberManaging`, reëls `:80`).
+- **`photo` in `PushProcessor`** (fase 4). `sync_queue` dra ook items met `table_name: "photo"`, `entity_id: <foto-id>`
+  en die `scope_id` waarheen die foto moet. Ook geen tabel nie: 'n duursame opdrag om die foto op te laai. Dit word net in
+  die tou gesit wanneer die taak self gestuur word (gedeelde lys, of persoonlik met Sync aan), en een keer by app-begin vir
+  ou foto's (`Photos.queueAllUploads`). `PushProcessor` vra 'n getekende URL by die `photoUrl`-funksie (toets lidmaatskap)
+  en doen 'n PUT. Wat reeds opgelaai is, word per toestel in `localStorage` (`doenit_uploaded_photos`) onthou.
+  `purgeLocalScope` roep `Photos.forgetScope` om dit en foto's sonder taak op te ruim. `storage.rules` weier alles;
+  `cleanupPhotosWeekly` vee wolkfoto's uit wat geen lewende taak meer het nie (ouer as 7 dae).
 - **`sendEmailInvite`** (`functions/src/invites/send-email-invite.ts`). HTTP-funksie met Bearer-token. Weier as die
   e-pos reeds op Doenit is, reserveer in 'n transaksie (`email_invites/{email}/senders/{uid}` en `email_invite_quota`,
   20 per dag, een keer per week per ontvanger) en stuur dan via Resend. Dit raak geen scope nie en **verander nie**.

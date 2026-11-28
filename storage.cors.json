@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["capacitor://localhost", "http://localhost", "https://localhost", "https://doenit.org"],
+    "method": ["GET", "PUT"],
+    "responseHeader": ["Content-Type", "x-goog-content-length-range"],
+    "maxAgeSeconds": 3600
+  }
+]

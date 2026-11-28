@@ -76,7 +76,7 @@
   <div
     {...rest}
     class={[
-      "fixed top-0 left-0 z-50 flex h-dvh w-dvw items-center justify-center bg-black/40",
+      "fixed inset-0 z-50 flex items-center justify-center bg-black/40",
       "text-normal **:select-none **:transition-all **:duration-300",
     ]}
     transition:fade={{ duration: 150, easing: quadInOut }}
@@ -88,7 +88,7 @@
       {@attach closeOnEsc}
       role="dialog"
       class={[
-        "relative shadow-lg max-h-[90dvh] w-125 max-w-[90dvw] overflow-y-auto rounded-lg bg-surface p-4",
+        "relative shadow-lg max-h-[90%] w-125 max-w-[90%] overflow-y-auto rounded-lg bg-surface p-4",
         rest.class || "",
       ]}
     >

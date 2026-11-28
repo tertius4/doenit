@@ -13,14 +13,17 @@
    * @typedef {Object} Props
    * @prop {boolean} [is_prompting]
    * @prop {string[]} [photo_ids]
+   * @prop {string | null} [scope_id] The task's saved scope: photos that aren't on this device are downloaded from it.
    */
 
   /** @type {Props & import('svelte/elements').HTMLAttributes<HTMLDivElement>} */
-  let { photo_ids = $bindable([]), is_prompting = $bindable(false), ...rest } = $props();
+  let { photo_ids = $bindable([]), is_prompting = $bindable(false), scope_id = null, ...rest } = $props();
 
   let is_fullscreen = $state(false);
   let is_deleting_photo = $state(false);
   let is_loading = $state(false);
+  /** Photos still coming from the cloud: shown as placeholders. */
+  let downloading = $state(0);
 
   /** @type {AL.TaskPhoto?} */
   let selected_photo = $state(null);
@@ -59,15 +62,17 @@
 
   async function loadPhotos() {
     if (!photo_ids?.length) return;
-    is_loading = true;
-    const result = await Photos.loadPhotos(photo_ids);
-    if (!result.ok) {
-      is_loading = false;
-      return;
-    }
+    const ids = photo_ids;
+    const known = new Set(photos.map((photo) => photo.id));
+    downloading = ids.filter((id) => !known.has(id)).length;
+    const result = await Photos.loadPhotos(ids, scope_id);
+    downloading = 0;
+    if (!result.ok) return;
+    // A newer load (photo added or removed meanwhile) wins.
+    if (ids !== photo_ids) return;
 
     photos = result.value;
-    is_loading = false;
+    if (photos.length < ids.length) toast.error(t("photo_not_found"));
   }
 
   /**
@@ -151,6 +156,9 @@
         <Icon name="times" class="w-4 h-4" />
       </button>
     </div>
+  {/each}
+  {#each { length: downloading } as _}
+    <div class="aspect-square rounded-lg bg-card border border-default border-line animate-pulse"></div>
   {/each}
 </div>
 

@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Task photos live in photos/{scope_id}/{photo_id}. Storage rules can't read the named Firestore database (doenitdb),
+// so they can't check membership: the app never reaches Storage directly. The photoUrl function checks membership
+// and hands out short signed URLs, which these rules don't apply to.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{all_paths=**} {
+      allow read, write: if false;
+    }
+  }
+}

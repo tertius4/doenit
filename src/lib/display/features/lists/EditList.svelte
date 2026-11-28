@@ -3,6 +3,8 @@
   import t from "$display/translate";
   import Api from "$logic/api";
   import { context } from "$logic/context.svelte";
+  import { createAuthFlow } from "$display/auth.svelte";
+  import ButtonsSignIn from "$display/comps/button/ButtonsSignIn.svelte";
   import toast from "$display/toast/toast.svelte";
   import { onMount, untrack } from "svelte";
   import { backHandler, modalStack } from "$logic/navigation";
@@ -64,6 +66,7 @@
 
   const is_owner = $derived(!!owner_id && owner_id === (context.user?.id ?? "device"));
   const is_signed_in = $derived(!!context.user?.id);
+  const auth = createAuthFlow();
   const my_member = $derived(members.find((m) => m.is_me) ?? null);
   const is_admin = $derived(is_owner || my_member?.role === "admin");
   const member_uids = $derived(new Set(members.map((m) => m.firebase_uid)));
@@ -296,7 +299,11 @@
           {/if}
 
           {#if id}
-            <button type="button" onclick={copyListId} class="mx-auto block text-xs text-muted underline active:opacity-70">
+            <button
+              type="button"
+              onclick={copyListId}
+              class="mx-auto block text-xs text-muted underline active:opacity-70"
+            >
               {t("copy_list_id")}
             </button>
           {/if}
@@ -350,7 +357,12 @@
 
         <!-- Add contacts (admin only). Sharing needs an account. -->
         {#if is_admin && !is_signed_in}
-          <p class="text-sm text-muted">{t("sign_in_to_share")}</p>
+          <div class="flex flex-col items-center gap-3">
+            <p class="text-sm text-muted text-center">
+              {t("sign_in_to_share")}
+            </p>
+            <ButtonsSignIn {auth} />
+          </div>
         {:else if is_admin}
           <div>
             <p class="font-semibold mb-2">{t("add_member")}</p>
@@ -387,7 +399,9 @@
                           <span class="text-sm text-muted truncate">{contact.email_address}</span>
                         {/if}
                       </span>
-                      <span class="shrink-0 flex items-center gap-1 h-8 px-3 rounded-full bg-primary text-alt text-sm font-semibold">
+                      <span
+                        class="shrink-0 flex items-center gap-1 h-8 px-3 rounded-full bg-primary text-alt text-sm font-semibold"
+                      >
                         {#if pending.has(contact.id)}
                           <Icon name="loading" size={14} class="animate-spin" />
                         {:else}
@@ -407,7 +421,9 @@
                 class="w-full flex items-center gap-3 min-h-14 px-3 py-2 rounded-xl border border-dashed border-default text-left"
                 onclick={() => (invite_open = true)}
               >
-                <span class="shrink-0 h-10 w-10 rounded-full border border-dashed border-primary text-primary flex items-center justify-center">
+                <span
+                  class="shrink-0 h-10 w-10 rounded-full border border-dashed border-primary text-primary flex items-center justify-center"
+                >
                   <Icon name="user-plus" size={18} />
                 </span>
                 <span class="flex flex-col">

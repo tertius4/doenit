@@ -8,7 +8,7 @@ import { context } from "$logic/context.svelte";
 import Api from "$logic/api";
 import { err } from "$lib";
 import t from "$display/translate";
-import { PHOTO_DIR } from "$services/photos.svelte";
+import Photos, { PHOTO_DIR } from "$services/photos.svelte";
 
 /** 2: lists replaced categories. */
 const FORMAT = 2;
@@ -72,9 +72,11 @@ export async function createBackup(options: { photos: boolean }): AsyncResult {
     zip.file(BACKUP_FILE, JSON.stringify(backup));
 
     if (options.photos) {
-      const ids = new Set(backup.tasks.flatMap((task) => task.photo_ids ?? []));
-      for (const id of ids) {
+      const ids = new Map(backup.tasks.flatMap((task) => (task.photo_ids ?? []).map((id) => [id, task.scope_id ?? null])));
+      for (const [id, scope_id] of ids) {
         try {
+          // A synced photo that was never opened on this device: fetch it first.
+          await Photos.loadPhoto(id, scope_id);
           const file = await Filesystem.readFile({ path: `${PHOTO_DIR}/${id}`, directory: Directory.Data });
           zip.file(PHOTOS_FOLDER + id, file.data as string, { base64: true });
         } catch {

@@ -4,6 +4,7 @@ import { MembershipService } from "./MembershipService";
 import { SyncQueue } from "./SyncQueue";
 import syncEngine from "./SyncEngine";
 import { context } from "$logic/context.svelte";
+import Photos from "$services/photos.svelte";
 
 const BATCH_SIZE = 50;
 
@@ -29,6 +30,13 @@ export class PushProcessor {
           continue;
         }
 
+        if (item.table_name === "photo") {
+          const uploaded = await Photos.upload(item.entity_id, item.scope_id);
+          if (!uploaded.ok) throw new Error(uploaded.error);
+          await SyncQueue.remove(item.id);
+          continue;
+        }
+
         const collection = DB.getCollection(item.table_name);
         if (!collection) throw new Error(`Collection ${item.table_name} not found`);
         const doc_result = await collection.findById(item.entity_id);
@@ -40,6 +48,11 @@ export class PushProcessor {
         } else if (doc) {
           // A soft-deleted doc is pushed in full so remote tombstones keep version/device_id for merging.
           await firestore.upsert(item.scope_id, item.table_name, doc as DB.MetaDataShared & Record<string, any>);
+          // A task's photos follow it to the scope it syncs in (only uploaded once per scope).
+          if (item.table_name === "task") {
+            const task = doc as DB.Task;
+            if (!task.soft_deleted) await Photos.queueUploads(task.photo_ids, item.scope_id);
+          }
         }
 
         await SyncQueue.remove(item.id);

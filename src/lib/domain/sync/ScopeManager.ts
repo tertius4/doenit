@@ -1,6 +1,7 @@
 import DB from "$domain/db";
 import firestore from "$services/firestore";
 import { cursorKey, removeSyncCursor } from "./cursors";
+import Photos from "$services/photos.svelte";
 
 class ScopeManager {
   /**
@@ -82,6 +83,9 @@ class ScopeManager {
     if (session_result.ok && session_result.value.user_id) {
       await removeSyncCursor(session_result.value.user_id, cursorKey(scope_id), scope_id);
     }
+
+    // The scope's photos are no longer pointed at by any task here: delete them from this device too.
+    await Photos.forgetScope(scope_id).catch((err) => console.warn(`[scopes] photo cleanup for ${scope_id} failed:`, err));
   }
 
   async getUserScopes(): Promise<string[]> {

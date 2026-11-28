@@ -175,7 +175,7 @@
     </div>
   </div>
 
-  <PhotoGallery bind:photo_ids={task.photo_ids} class="mt-4" bind:is_prompting />
+  <PhotoGallery bind:photo_ids={task.photo_ids} scope_id={/** @type {any} */ (task).scope_id ?? null} class="mt-4" bind:is_prompting />
 
   <!-- While the date picker is open, the submit button sits between its shade (z-40) and its panel (z-50). -->
   <div

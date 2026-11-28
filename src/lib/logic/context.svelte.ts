@@ -1,4 +1,5 @@
 import { App } from "@capacitor/app";
+import Photos from "$services/photos.svelte";
 import { runListMigration } from "$logic/migrations/2_3/migration";
 import { Device } from "@capacitor/device";
 import DB from "$lib/domain/db";
@@ -76,6 +77,7 @@ let _scope_unsubscribe: (() => void) | null = null;
 let _invite_unsubscribe: (() => void) | null = null;
 let _notification_unsubscribe: (() => void) | null = null;
 let _inbox_unsubscribe: (() => void) | null = null;
+let _photos_queued = false;
 let _scope_generation = 0;
 let _app_subscriptions = new Subscription();
 
@@ -105,6 +107,12 @@ function subscribeForUser(user_id: string | null) {
           await MembershipService.applyPersonalSync(firebase_uid, previous, scopes).catch((err) =>
             console.warn("[context] applying personal sync failed:", err),
           );
+        }
+
+        // Once per start: photos of syncing tasks that never reached the cloud (e.g. taken before photo sync).
+        if (!_photos_queued) {
+          _photos_queued = true;
+          Photos.queueAllUploads(scopes).catch((err) => console.warn("[context] queueing photo uploads failed:", err));
         }
 
         // Scopes the user was removed from (left, removed or disbanded): drop their local data.

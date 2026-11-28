@@ -133,7 +133,8 @@
   <WebGate />
 {:else}
   <main
-    class="min-h-dvh relative flex flex-col text-md text-normal bg-page select-none **:transition-all **:duration-300"
+    class="relative flex flex-col text-md text-normal bg-page select-none **:transition-all **:duration-300"
+    style="min-height: 100vh; min-height: 100dvh;"
   >
     <Heading />
 

@@ -442,6 +442,7 @@ const af = {
   repeat_with_chain: "Herhaal saam met die eerste taak in die ketting.",
   notification_task_unblocked_title: "Jou beurt",
   notification_task_unblocked_body: "\"{{before}}\" is klaar, so \"{{task}}\" kan begin.",
+  photo_not_found: "Die foto is nie op hierdie toestel nie.",
 };
 
 export default af;

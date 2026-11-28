@@ -444,6 +444,7 @@ const en: Record<keyof typeof af, string> = {
   repeat_with_chain: "Repeats with the first task in the chain.",
   notification_task_unblocked_title: "Your turn",
   notification_task_unblocked_body: "\"{{before}}\" is done, so \"{{task}}\" can start.",
+  photo_not_found: "The photo is not on this device.",
 };
 
 export default en;
