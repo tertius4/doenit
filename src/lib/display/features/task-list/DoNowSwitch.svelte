@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Switch from "$display/comps/input/Switch.svelte";
+  import SegmentedControl from "$display/comps/input/SegmentedControl.svelte";
   import { context } from "$logic/context.svelte";
   import toast from "$display/toast/toast.svelte";
   import t from "$display/translate";
@@ -11,18 +11,15 @@
 
   const { count }: Props = $props();
 
-  const options = $derived([
+  const options = $derived<{ value: HomeMode; label: string }[]>([
     { value: "now", label: t("do_now_count", { count }) },
     { value: "all", label: t("all") },
   ]);
 
-  async function handleChange(mode: string) {
-    const isHomeMode = (mode: string): mode is HomeMode => ["now", "all"].includes(mode);
-    if (!isHomeMode(mode)) return;
-
+  async function handleChange(mode: HomeMode) {
     const result = await Api.settings.setHomeMode(mode);
     if (!result.ok) toast.error(result.error);
   }
 </script>
 
-<Switch {options} value={context.home_mode} onchange={handleChange} />
+<SegmentedControl pill primary {options} value={context.home_mode} onchange={handleChange} />

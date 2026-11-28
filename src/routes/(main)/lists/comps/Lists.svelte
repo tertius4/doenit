@@ -66,7 +66,8 @@
       <Icon
         name="chevron-right"
         size={16}
-        class={show_completed ? "transition-transform rotate-90" : "transition-transform"}
+        class="transition-transform"
+        style="transform: {show_completed ? 'rotate(90deg);' : 'none'}"
       />
       <span>{t("completed_projects")} ({completed.length})</span>
     </button>
