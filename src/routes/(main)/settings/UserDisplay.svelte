@@ -126,7 +126,11 @@
       <span class="font-medium leading-none">{t("sign_out")}</span>
     </button>
   </div>
-  <button type="button" class="mx-auto block text-sm text-error underline active:opacity-70" onclick={openDeleteAccount}>
+  <button
+    type="button"
+    class="mx-auto block text-sm text-error underline active:opacity-70"
+    onclick={openDeleteAccount}
+  >
     {t("delete_account")}
   </button>
 </Modal>

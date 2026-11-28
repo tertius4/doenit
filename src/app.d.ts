@@ -240,7 +240,7 @@ declare global {
     type SyncQueueItem = DB.MetaDataPrivate & Domain.SyncQueueItem;
   }
 
-  type HomeMode = 'all' | 'now';
+  type HomeMode = "all" | "now";
 
   type Result<T = void> = T extends void
     ? { ok: true } | { ok: false; error: string; status_code?: number }

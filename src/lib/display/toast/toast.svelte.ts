@@ -12,7 +12,7 @@ type Toast = {
 };
 
 class ToastClass {
-  private instance: {} | null = null;
+  private instance: object | null = null;
   private target: HTMLElement | null = null;
   toasts = $state<Toast[]>([]);
 
@@ -38,7 +38,7 @@ class ToastClass {
   }
 
   private normalize(a: string, b?: string, type?: ToastType): Toast {
-    if (!!b) {
+    if (b) {
       return this.create({ title: a, body: b, type });
     } else {
       return this.create({ body: a, type });

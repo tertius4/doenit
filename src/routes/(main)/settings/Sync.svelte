@@ -28,11 +28,7 @@
   }
 </script>
 
-<Accordion
-  label={t("sync_devices")}
-  disabled={!context.user}
-  disabled_message={t("sign_in_to_use")}
->
+<Accordion label={t("sync_devices")} disabled={!context.user} disabled_message={t("sign_in_to_use")}>
   <div class="space-y-2">
     <div class="flex items-center gap-2">
       <InputSwitch value={enabled} onchange={toggle} />

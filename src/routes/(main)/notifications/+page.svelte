@@ -9,7 +9,7 @@
 
   let notifications = $state.raw(/** @type {DB.Notification[]} */ ([]));
   let unsubscribe = () => {};
-  
+
   onMount(() => {
     const token = backHandler.register(() => navHistory.back("/"), -1);
     return () => backHandler.unregister(token);

@@ -510,7 +510,9 @@ export async function leaveChain(task_id: string): AsyncResult {
   const task = await DB.task.findById(task_id);
   if (!task.ok || !task.value) return { ok: true };
 
-  const tasks = await DB.task.findMany({ selector: { list_id: task.value.list_id ?? null, soft_deleted: { $ne: true } } });
+  const tasks = await DB.task.findMany({
+    selector: { list_id: task.value.list_id ?? null, soft_deleted: { $ne: true } },
+  });
   if (!tasks.ok) return tasks;
 
   for (const { id, after_task_id } of detach(tasks.value, task_id)) {
@@ -637,7 +639,9 @@ async function notifyMemberLeft(list: DB.List) {
   await Promise.all(
     members.value
       .filter((member) => member.firebase_uid && member.firebase_uid !== current_firebase_uid)
-      .map((member) => NotificationService.createUserLeftList(member.firebase_uid, list, user_name).then(warnOnFailure)),
+      .map((member) =>
+        NotificationService.createUserLeftList(member.firebase_uid, list, user_name).then(warnOnFailure),
+      ),
   );
 }
 
@@ -650,7 +654,9 @@ async function notifyCompletedList(list: DB.List) {
   await Promise.all(
     members.value
       .filter((member) => member.firebase_uid && member.firebase_uid !== current_firebase_uid)
-      .map((member) => NotificationService.createListCompleted(member.firebase_uid, list, user_name).then(warnOnFailure)),
+      .map((member) =>
+        NotificationService.createListCompleted(member.firebase_uid, list, user_name).then(warnOnFailure),
+      ),
   );
 }
 

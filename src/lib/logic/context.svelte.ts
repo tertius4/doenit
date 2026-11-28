@@ -328,7 +328,9 @@ export async function initApp(user_id?: string | null) {
 
   // Tasks made signed out, and ones that arrived with another device's owner id, become this user's.
   if (context.user) {
-    await claimPersonalData(context.user.id).catch((err) => console.warn("[initApp] claiming personal data failed:", err));
+    await claimPersonalData(context.user.id).catch((err) =>
+      console.warn("[initApp] claiming personal data failed:", err),
+    );
   }
 
   // Groups and categories became lists; settle that before anything syncs.

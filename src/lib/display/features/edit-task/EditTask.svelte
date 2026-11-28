@@ -46,7 +46,7 @@
     task.after_task_id = null;
   });
 
-  const date_title = $derived(!!task.start_date ? t("date") : t("due_date"));
+  const date_title = $derived(task.start_date ? t("date") : t("due_date"));
   // The scope of the list chosen in the form. The task itself only moves when it is saved.
   // svelte-ignore state_referenced_locally
   let scope_id = $state(/** @type {string | null} */ (/** @type {any} */ (task).scope_id ?? null));
@@ -175,7 +175,12 @@
     </div>
   </div>
 
-  <PhotoGallery bind:photo_ids={task.photo_ids} scope_id={/** @type {any} */ (task).scope_id ?? null} class="mt-4" bind:is_prompting />
+  <PhotoGallery
+    bind:photo_ids={task.photo_ids}
+    scope_id={/** @type {any} */ (task).scope_id ?? null}
+    class="mt-4"
+    bind:is_prompting
+  />
 
   <!-- While the date picker is open, the submit button sits between its shade (z-40) and its panel (z-50). -->
   <div

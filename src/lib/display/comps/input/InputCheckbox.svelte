@@ -11,7 +11,7 @@
    */
 
   /** @type {Props & Record<string, any>} */
-  const { checked, onchange = async (checked) => {}, onlongpress = (checked) => {}, ...rest } = $props();
+  const { checked, onchange = async (_checked) => {}, onlongpress = (_checked) => {}, ...rest } = $props();
 
   /**
    * Handles the click event on the checkbox.
@@ -19,7 +19,7 @@
    */
   async function onclick(event) {
     event.stopPropagation();
-    
+
     onchange(!checked);
   }
 </script>

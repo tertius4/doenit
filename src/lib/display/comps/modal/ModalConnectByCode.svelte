@@ -6,7 +6,7 @@
   import toast from "$display/toast/toast.svelte";
   import Icon from "../Icon.svelte";
   import { onMount } from "svelte";
-  
+
   /** @typedef {import("$display/translate").TranslationKey} TranslationKey */
   /**
    * Asks whether to connect with the owner of an invite code, from a link, a QR code or one typed in.
@@ -57,7 +57,9 @@
     {#if is_loading && !owner}
       <Icon name="loading" size={40} class="animate-spin text-muted" />
     {:else if owner}
-      <span class="h-18 w-18 rounded-full bg-primary text-alt text-3xl font-bold flex items-center justify-center uppercase">
+      <span
+        class="h-18 w-18 rounded-full bg-primary text-alt text-3xl font-bold flex items-center justify-center uppercase"
+      >
         {display_name.trim().charAt(0)}
       </span>
       <ModalHeader>{t("wants_to_share_tasks", { name: display_name })}</ModalHeader>

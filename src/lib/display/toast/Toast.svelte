@@ -9,13 +9,10 @@
   let remaining = $state(toast.duration ?? 0);
   /** @type {NodeJS.Timeout | null}*/
   let timer = $state(null);
-  /** @type {number} */
-  let start = $state(0);
 
   function startTimer() {
     if (!toast.duration) return;
 
-    start = Date.now();
     timer = setTimeout(async () => await Toast.remove(toast.id), remaining);
   }
 

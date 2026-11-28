@@ -12,7 +12,9 @@ const names = [...block.matchAll(/\n {4}(\w+): \{/g)].map((match) => match[1]);
 const schema_index = readFileSync(new URL("../src/lib/domain/schema/index.ts", import.meta.url), "utf8");
 const schema_names = [...schema_index.matchAll(/export \{ (\w+) \}/g)].map((match) => match[1]);
 const versionOf = (name) =>
-  Number(readFileSync(new URL(`../src/lib/domain/schema/${name}.ts`, import.meta.url), "utf8").match(/version: (\d+)/)[1]);
+  Number(
+    readFileSync(new URL(`../src/lib/domain/schema/${name}.ts`, import.meta.url), "utf8").match(/version: (\d+)/)[1],
+  );
 
 test("db.ts registers every schema", () => {
   assert.deepEqual([...names].sort(), [...schema_names].sort());
@@ -24,6 +26,9 @@ for (const [index, name] of names.entries()) {
     const end = index + 1 < names.length ? block.indexOf(`\n    ${names[index + 1]}: {`) : block.length;
     const keys = [...block.slice(start, end).matchAll(/[{,\n]\s*(\d+): /g)].map((match) => Number(match[1]));
     const expected = Array.from({ length: versionOf(name) }, (_, i) => i + 1);
-    assert.deepEqual([...new Set(keys)].sort((a, b) => a - b), expected);
+    assert.deepEqual(
+      [...new Set(keys)].sort((a, b) => a - b),
+      expected,
+    );
   });
 }

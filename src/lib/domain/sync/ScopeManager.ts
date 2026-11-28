@@ -85,7 +85,9 @@ class ScopeManager {
     }
 
     // The scope's photos are no longer pointed at by any task here: delete them from this device too.
-    await Photos.forgetScope(scope_id).catch((err) => console.warn(`[scopes] photo cleanup for ${scope_id} failed:`, err));
+    await Photos.forgetScope(scope_id).catch((err) =>
+      console.warn(`[scopes] photo cleanup for ${scope_id} failed:`, err),
+    );
   }
 
   async getUserScopes(): Promise<string[]> {

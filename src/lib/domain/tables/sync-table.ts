@@ -94,7 +94,8 @@ export default class Table<T> extends BaseTable<T & DB.MetaDataShared> {
 
     try {
       const doc = await this.collection.findOne(id).exec();
-      if (!doc) return err(`[Table] Cannot update: document with id "${id}" not found`) as Result<T & DB.MetaDataShared>;
+      if (!doc)
+        return err(`[Table] Cannot update: document with id "${id}" not found`) as Result<T & DB.MetaDataShared>;
 
       const currentDoc = doc.toJSON() as T & DB.MetaDataShared;
       const now = new Date().toISOString();

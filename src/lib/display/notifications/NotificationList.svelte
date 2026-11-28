@@ -61,7 +61,11 @@
 
 {#if notifications.some((notification) => !notification.read_at)}
   <div class="flex justify-end mb-2">
-    <button type="button" onclick={() => Api.notifications.markAllAsRead()} class="text-sm font-semibold text-primary px-2 py-1">
+    <button
+      type="button"
+      onclick={() => Api.notifications.markAllAsRead()}
+      class="text-sm font-semibold text-primary px-2 py-1"
+    >
       {t("mark_all_as_read")}
     </button>
   </div>

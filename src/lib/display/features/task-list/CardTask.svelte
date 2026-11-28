@@ -17,7 +17,7 @@
 
   let checked = $state(false);
 
-  const { id, name, pills, is_ongoing, is_past, top_right_icons, is_for_someone_else } = $derived(task);
+  const { name, pills, is_ongoing, is_past, top_right_icons, is_for_someone_else } = $derived(task);
 
   /**
    * @param {boolean} value

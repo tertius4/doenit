@@ -275,7 +275,12 @@ function subscribeListTaskList(list_id) {
 
       // A chain reads in order: each task straight after the one it waits on.
       return orderChains(tasks).map((task) =>
-        formatTask(task, contact_map, today, isWaiting(task, open_ids) ? names.get(task.after_task_id ?? "") : undefined),
+        formatTask(
+          task,
+          contact_map,
+          today,
+          isWaiting(task, open_ids) ? names.get(task.after_task_id ?? "") : undefined,
+        ),
       );
     }),
   );
@@ -315,7 +320,9 @@ function formatTask(task, contactMap, today, waiting_on) {
   if (task.assigned_firebase_uid) {
     const my_uid = context.user?.firebase_uid;
     const assignee =
-      task.assigned_firebase_uid === my_uid ? t("me") : (contactMap.get(task.assigned_firebase_uid) ?? t("unknown_member"));
+      task.assigned_firebase_uid === my_uid
+        ? t("me")
+        : (contactMap.get(task.assigned_firebase_uid) ?? t("unknown_member"));
     pills.push({ type: "square", label: assignee, pre_icon: "user" });
   }
 
@@ -392,7 +399,10 @@ export function afterOptions(list_id, task_id, options) {
   }).subscribe((tasks) => {
     const allowed = tasks.filter((task) => task.id !== task_id && !(task_id && wouldCycle(tasks, task_id, task.id)));
     // Open tasks first; a done one can still be chosen (a chain that repeats).
-    const ordered = [...orderChains(allowed.filter((task) => !task.archived)), ...allowed.filter((task) => task.archived)];
+    const ordered = [
+      ...orderChains(allowed.filter((task) => !task.archived)),
+      ...allowed.filter((task) => task.archived),
+    ];
     options.splice(
       0,
       options.length,

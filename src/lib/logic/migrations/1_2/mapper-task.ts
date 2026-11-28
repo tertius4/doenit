@@ -3,7 +3,10 @@ import DB from "$domain/db";
 export async function migrateTasks(legacyDb: any) {
   try {
     const task_collection =
-      (legacyDb as any).Task || (legacyDb as any).task || (legacyDb as any).collections?.Task || (legacyDb as any).collections?.task;
+      (legacyDb as any).Task ||
+      (legacyDb as any).task ||
+      (legacyDb as any).collections?.Task ||
+      (legacyDb as any).collections?.task;
     if (!task_collection) {
       return { ok: false, error: "Legacy Task collection not found" } as Result<{
         scanned: number;

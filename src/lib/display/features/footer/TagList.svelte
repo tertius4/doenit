@@ -32,7 +32,12 @@
 
 <!-- whitespace-nowrap in Tag keeps the name on one line (Tailwind 4's text-nowrap is text-wrap, which
      iOS Safari before 17.4 ignores); max-w + truncate cap long names with an ellipsis. -->
-<Tag class={["max-w-40", list.task_count != null ? "pr-1!" : ""]} {is_selected} onclick={toggle} onlongpress={handleLongPress}>
+<Tag
+  class={["max-w-40", list.task_count != null ? "pr-1!" : ""]}
+  {is_selected}
+  onclick={toggle}
+  onlongpress={handleLongPress}
+>
   <span class="truncate min-w-0">{list.name}</span>
   {#if list.task_count != null}
     <div

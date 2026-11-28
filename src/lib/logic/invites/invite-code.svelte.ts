@@ -15,9 +15,7 @@ export function generateCode(): string {
 
 /** Turns what someone typed or scanned ("k7q-4mx", "K7Q 4MX") into a stored code, or null when it can't be one. */
 export function normalizeCode(input: string): string | null {
-  const code = input
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
+  const code = input.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== CODE_LENGTH) return null;
   return [...code].every((c) => ALPHABET.includes(c)) ? code : null;
 }

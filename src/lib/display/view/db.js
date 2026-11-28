@@ -1,5 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- `list` is the caller's output array, filled by the subscription */
 import DB from "$domain/db";
-import { map, tap, Subscription } from "rxjs";
+import { map, tap } from "rxjs";
+
+/** @typedef {import("rxjs").Subscription} Subscription */
 
 /**
  * @param {Record<string, any>[]} list
@@ -51,7 +54,6 @@ export function tasks(list) {
 
   return () => subscription?.unsubscribe();
 }
-
 
 /**
  * @param {Record<string, any>[]} list

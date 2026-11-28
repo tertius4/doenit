@@ -60,14 +60,24 @@ export class Widget {
 
     this._subscription.add(
       settings$
-        .pipe(map((s) => s[0]?.language), distinctUntilChanged())
-        .subscribe((language) => { if (language !== undefined) Widget.updateLanguage(language); }),
+        .pipe(
+          map((s) => s[0]?.language),
+          distinctUntilChanged(),
+        )
+        .subscribe((language) => {
+          if (language !== undefined) Widget.updateLanguage(language);
+        }),
     );
 
     this._subscription.add(
       settings$
-        .pipe(map((s) => s[0]?.theme), distinctUntilChanged())
-        .subscribe((theme) => { if (theme !== undefined) Widget.updateTheme(theme); }),
+        .pipe(
+          map((s) => s[0]?.theme),
+          distinctUntilChanged(),
+        )
+        .subscribe((theme) => {
+          if (theme !== undefined) Widget.updateTheme(theme);
+        }),
     );
   }
 

@@ -79,6 +79,5 @@
     use:focus
     bind:value
     placeholder={t("add_description")}
-    class="flex-1 w-full p-4 bg-transparent outline-none resize-none placeholder:text-muted"
-  ></textarea>
+    class="flex-1 w-full p-4 bg-transparent outline-none resize-none placeholder:text-muted"></textarea>
 </div>

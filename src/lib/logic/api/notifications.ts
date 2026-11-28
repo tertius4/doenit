@@ -128,7 +128,9 @@ async function rebuildSchedule() {
     // Tasks completed in the widget are only written to the DB when the app next opens; never re-schedule them.
     const completed_in_widget = await Widget.getPendingCompletions().catch(() => [] as string[]);
     // The open tasks of a completed project only show in the project, so they don't remind either.
-    const done_projects = await DB.list.findMany({ selector: { completed_at: { $ne: null }, soft_deleted: { $ne: true } } });
+    const done_projects = await DB.list.findMany({
+      selector: { completed_at: { $ne: null }, soft_deleted: { $ne: true } },
+    });
     const done_project_ids = new Set(done_projects.ok ? done_projects.value.map((list) => list.id) : []);
     // A task waiting on another open task (anyone's) doesn't remind yet.
     const all_open = await DB.task.findMany({ selector: { archived: { $ne: true }, soft_deleted: { $ne: true } } });

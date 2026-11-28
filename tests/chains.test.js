@@ -14,7 +14,12 @@ function apply(tasks, changes) {
   return tasks.map((t) => (by_id.has(t.id) ? { ...t, after_task_id: by_id.get(t.id) } : t));
 }
 
-const t = (id, after_task_id = null, extra = {}) => ({ id, after_task_id, created_at: `2026-11-0${id.charCodeAt(0) - 96}`, ...extra });
+const t = (id, after_task_id = null, extra = {}) => ({
+  id,
+  after_task_id,
+  created_at: `2026-11-0${id.charCodeAt(0) - 96}`,
+  ...extra,
+});
 
 test("insertAfter puts a task in between: C after A while B is after A gives A → C → B", () => {
   const tasks = [t("a"), t("b", "a"), t("c")];
@@ -54,7 +59,7 @@ for (const [name, rules] of [
   });
 
   test(`${name}: the first task repeats: once the chain is done it starts over, dates move along`, () => {
-    const next = (head) => ({ start_date: "2026-11-09 08:00", due_date: null });
+    const next = (_head) => ({ start_date: "2026-11-09 08:00", due_date: null });
     const tasks = [
       t("a", null, { archived: true, repeat_interval: "weekly", start_date: "2026-11-02 08:00" }),
       t("b", "a", { archived: true, start_date: "2026-11-03", due_date: "2026-11-04 17:00" }),

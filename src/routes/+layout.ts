@@ -10,7 +10,7 @@ export const ssr = false;
 
 const OAUTH_PENDING_KEY = "social_login_oauth_pending";
 
-export async function load({ url, params }) {
+export async function load() {
   // If we're in a popup that was opened for OAuth, hand control back to the plugin and close.
   if (browser && window.opener && localStorage.getItem(OAUTH_PENDING_KEY)) {
     const { SocialLogin } = await import("@capgo/capacitor-social-login");

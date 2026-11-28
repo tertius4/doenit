@@ -217,7 +217,10 @@ async function initDB() {
       migrationStrategies: { 1: (doc) => doc, 2: (doc) => doc, 3: (doc) => doc },
     },
     // Version 1 makes a list completable (a project): existing lists are not.
-    list: { schema: schema.list, migrationStrategies: { 1: (doc) => ({ ...doc, completable: false, target_date: null, completed_at: null }) } },
+    list: {
+      schema: schema.list,
+      migrationStrategies: { 1: (doc) => ({ ...doc, completable: false, target_date: null, completed_at: null }) },
+    },
     member: { schema: schema.member },
     sync_queue: { schema: schema.sync_queue },
   });

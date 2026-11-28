@@ -14,7 +14,9 @@
      row - widening the whole page and pushing the header's right-hand buttons off-screen instead of
      letting the hotbar scroll. -->
 <!-- On the web's desktop width the Sidebar takes over the hotbar and these links, so hide both. -->
-<nav class={["shadow-t-sm border-t border-default min-w-0 sticky bottom-0 z-30 bg-surface mt-auto", is_web && "lg:hidden"]}>
+<nav
+  class={["shadow-t-sm border-t border-default min-w-0 sticky bottom-0 z-30 bg-surface mt-auto", is_web && "lg:hidden"]}
+>
   {#if page.data.is_home}
     {#await page.data.ready then ok}
       {#if ok}<Hotbar />{/if}
@@ -31,10 +33,7 @@
         draggable="false"
         class="flex flex-col font-medium justify-center items-center h-full w-fit mx-auto group px-2"
       >
-        <div
-          class:bg-card={page.data.is_home}
-          class="py-1 px-4 my-1 rounded-2xl group-hover:bg-card transition-colors"
-        >
+        <div class:bg-card={page.data.is_home} class="py-1 px-4 my-1 rounded-2xl group-hover:bg-card transition-colors">
           <Icon name="tasks" class="w-6 h-6 mb-1" />
         </div>
         <span>{t("all_tasks")}</span>

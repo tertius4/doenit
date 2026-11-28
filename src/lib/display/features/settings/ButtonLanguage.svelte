@@ -6,7 +6,7 @@
    * @prop {string} language_name
    * @prop {(event: MouseEvent) => void} onclick
    */
-  
+
   /** @type {Props & Record<string, any>} */
   const { selected = false, flag_src, language_name, onclick, ...rest } = $props();
 </script>

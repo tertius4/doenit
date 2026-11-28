@@ -12,19 +12,19 @@ export const openStorePage = apiLogger(openStorePageHandler);
 export const email = apiLogger(sendSupportEmailHandler);
 
 async function updateSettingsHandler(settings: Partial<Domain.Settings>): AsyncResult {
-  if (!!settings.language) {
+  if (settings.language) {
     if (!["af", "en"].includes(settings.language)) {
       return { ok: false, error: "Invalid language" };
     }
   }
 
-  if (!!settings.theme) {
+  if (settings.theme) {
     if (!["light", "dark", "system"].includes(settings.theme)) {
       return { ok: false, error: "Invalid theme" };
     }
   }
 
-  if (!!settings.text_size) {
+  if (settings.text_size) {
     if (!["sm", "md", "lg"].includes(settings.text_size)) {
       return { ok: false, error: "Invalid text size" };
     }

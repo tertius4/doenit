@@ -87,7 +87,12 @@ async function copyMembers(from_scope: string, to_scope: string): Promise<void> 
   );
 
   for (const member of ordered) {
-    await SyncQueue.enqueue({ table_name: "membership", entity_id: member.firebase_uid, scope_id: to_scope, op: "upsert" });
+    await SyncQueue.enqueue({
+      table_name: "membership",
+      entity_id: member.firebase_uid,
+      scope_id: to_scope,
+      op: "upsert",
+    });
 
     const id = await stableId(to_scope, member.firebase_uid);
     const existing = await DB.member.findById(id);

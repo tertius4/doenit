@@ -384,9 +384,11 @@ export const InviteService = {
     if (invite.status !== "accepted") return;
 
     const previous = processing.get(invite.relationship_id) ?? Promise.resolve();
-    const current = previous.then(() => createContact(invite)).finally(() => {
-      if (processing.get(invite.relationship_id) === current) processing.delete(invite.relationship_id);
-    });
+    const current = previous
+      .then(() => createContact(invite))
+      .finally(() => {
+        if (processing.get(invite.relationship_id) === current) processing.delete(invite.relationship_id);
+      });
     processing.set(invite.relationship_id, current);
 
     await current;
@@ -408,7 +410,8 @@ async function createContact(invite: DB.ContactInvite): Promise<void> {
 
   // The remote copy never carries the sender's chosen name, so read it from the local invite.
   let local_invite = await DB.contact_invite.findById(invite.id);
-  if (!local_invite.ok || !local_invite.value) local_invite = await DB.contact_invite.findByRelationshipId(invite.relationship_id);
+  if (!local_invite.ok || !local_invite.value)
+    local_invite = await DB.contact_invite.findByRelationshipId(invite.relationship_id);
   const invite_name = (invite.contact_name ?? (local_invite.ok ? local_invite.value?.contact_name : null)) || null;
   // A name given on another device wins; a name only this device knows is shared with the others.
   const synced_name = ContactNames.nameFor(invite.relationship_id);

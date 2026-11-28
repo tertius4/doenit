@@ -1,0 +1,14 @@
+node_modules
+build
+.svelte-kit
+.firebase
+android
+ios
+app-output
+functions
+static
+assets
+icons
+docs
+package-lock.json
+*.md

@@ -47,7 +47,8 @@ export function insertAfter(tasks: Link[], task_id: string, after_id: string | n
 
   const changes = new Map<string, string | null>();
   for (const change of detach(tasks, task_id)) changes.set(change.id, change.after_task_id);
-  const apply = () => tasks.map((task) => (changes.has(task.id) ? { ...task, after_task_id: changes.get(task.id) } : task));
+  const apply = () =>
+    tasks.map((task) => (changes.has(task.id) ? { ...task, after_task_id: changes.get(task.id) } : task));
 
   if (after_id) {
     for (const next of successorsOf(apply(), after_id)) if (next.id !== task_id) changes.set(next.id, task_id);
@@ -97,7 +98,7 @@ export function headOf(tasks: Link[], id: string): string {
   const by_id = new Map(tasks.map((task) => [task.id, task]));
   const seen = new Set<string>();
   let head = id;
-  for (let before = by_id.get(id)?.after_task_id; before && by_id.has(before) && !seen.has(before); ) {
+  for (let before = by_id.get(id)?.after_task_id; before && by_id.has(before) && !seen.has(before);) {
     seen.add(head);
     head = before;
     before = by_id.get(before)?.after_task_id;

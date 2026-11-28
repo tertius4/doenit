@@ -52,9 +52,7 @@
   });
 
   onMount(() => {
-    const stop = data.ready.then((is_init_done) =>
-      is_init_done ? Api.widget.watchPendingCompletions() : () => {},
-    );
+    const stop = data.ready.then((is_init_done) => (is_init_done ? Api.widget.watchPendingCompletions() : () => {}));
     return () => {
       stop.then((fn) => fn());
     };
@@ -121,7 +119,7 @@
   /** Web only: "n" opens the create-task page unless the user is typing. @param {KeyboardEvent} e */
   function onkeydown(e) {
     if (!is_web || e.key !== "n" || e.ctrlKey || e.metaKey || e.altKey) return;
-    if ((e.target instanceof Element) && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
     goto("/create");
   }

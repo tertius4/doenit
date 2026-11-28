@@ -35,9 +35,9 @@
 
     error_message = "";
     is_loading = true;
-    const result = await Api.contacts.update(contact_id, { name: name.trim() || null }).finally(
-      () => (is_loading = false),
-    );
+    const result = await Api.contacts
+      .update(contact_id, { name: name.trim() || null })
+      .finally(() => (is_loading = false));
 
     if (!result.ok) {
       error_message = result.error;
@@ -108,7 +108,11 @@
       </button>
     </div>
   {:else}
-    <button type="button" class="flex gap-1 items-center text-sm text-error" onclick={() => (is_confirming_delete = true)}>
+    <button
+      type="button"
+      class="flex gap-1 items-center text-sm text-error"
+      onclick={() => (is_confirming_delete = true)}
+    >
       <Icon name="trash" size={18} />
       <span>{t("delete")}</span>
     </button>

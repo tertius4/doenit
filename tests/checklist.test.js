@@ -49,7 +49,11 @@ test("the schema takes a checklist and rejects bad items", () => {
 });
 
 test("cleanChecklist trims, drops empty items, gives ids and keeps to the limits", () => {
-  const items = cleanChecklist([{ text: "  Bokse " }, { id: "b", text: "   ", done: true }, { id: "c", text: "Tape", done: true }]);
+  const items = cleanChecklist([
+    { text: "  Bokse " },
+    { id: "b", text: "   ", done: true },
+    { id: "c", text: "Tape", done: true },
+  ]);
   assert.equal(items.length, 2);
   assert.equal(items[0].text, "Bokse");
   assert.ok(items[0].id);
@@ -102,7 +106,12 @@ test("projectFromTask: a task for every item, ticked items completed", () => {
     NOW,
   );
 
-  assert.deepEqual(plan.list, { name: "Trek in", description: "Nuwe huis", completable: true, target_date: "2026-12-05" });
+  assert.deepEqual(plan.list, {
+    name: "Trek in",
+    description: "Nuwe huis",
+    completable: true,
+    target_date: "2026-12-05",
+  });
   assert.equal(plan.tasks.length, 2);
   assert.deepEqual(plan.tasks[0], {
     name: "Bokse",

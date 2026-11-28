@@ -15,7 +15,7 @@ export class SessionTable {
         return { ok: true, value: existing.toJSON() as DB.Session };
       }
 
-      let user_result = await db.user.findOne({ sort: [{ updated_at: "desc" }] });
+      const user_result = await db.user.findOne({ sort: [{ updated_at: "desc" }] });
       const user_id = (user_result.ok && user_result.value?.id) || null;
 
       const created = await this.collection.insert({ id: "current", user_id });

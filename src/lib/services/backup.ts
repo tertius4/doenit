@@ -72,7 +72,9 @@ export async function createBackup(options: { photos: boolean }): AsyncResult {
     zip.file(BACKUP_FILE, JSON.stringify(backup));
 
     if (options.photos) {
-      const ids = new Map(backup.tasks.flatMap((task) => (task.photo_ids ?? []).map((id) => [id, task.scope_id ?? null])));
+      const ids = new Map(
+        backup.tasks.flatMap((task) => (task.photo_ids ?? []).map((id) => [id, task.scope_id ?? null])),
+      );
       for (const [id, scope_id] of ids) {
         try {
           // A synced photo that was never opened on this device: fetch it first.
@@ -92,7 +94,9 @@ export async function createBackup(options: { photos: boolean }): AsyncResult {
     // Only used to show "last backup"; never fail a finished backup over it.
     try {
       await DB.user_state.update(context.user_state.id, { last_backed_up: backup.exported_at });
-    } catch {}
+    } catch {
+      // A failed timestamp write must not fail the backup itself.
+    }
     return { ok: true };
   } catch (error) {
     return err(error instanceof Error ? error.message : JSON.stringify(error));

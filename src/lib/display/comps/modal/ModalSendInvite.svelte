@@ -9,9 +9,9 @@
   import t from "$display/translate";
   import Icon from "../Icon.svelte";
   import QRCode from "qrcode";
-  
+
   /** @typedef {import("$display/translate").TranslationKey} TranslationKey */
-  
+
   /**
    * @typedef {Object} Props
    * @prop {boolean} [open=false]
@@ -317,8 +317,9 @@
     {@render back(t("let_them_scan"))}
     <p class="text-sm text-muted">{t("let_them_scan_hint")}</p>
 
-    <div class="mx-auto w-60 aspect-square rounded-2xl bg-[#fcfcfc] p-3 flex items-center justify-center">
+    <div class="mx-auto w-60 aspect-square rounded-2xl bg-text-0 p-3 flex items-center justify-center">
       {#if qr_svg}
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- the SVG is generated locally by the QR library -->
         <div class="w-full h-full *:w-full *:h-full" role="img" aria-label={t("show_qr_code")}>{@html qr_svg}</div>
       {:else}
         <Icon name="loading" size={32} class="animate-spin text-[#1e1e24]" />
@@ -428,7 +429,9 @@
   {:else if not_on_doenit}
     <ModalHeader>{t("invite_to_doenit")}</ModalHeader>
     <p class="text-sm text-muted">
-      {is_email_sent ? t("email_invite_sent", { email: not_on_doenit }) : t("not_on_doenit_yet", { email: not_on_doenit })}
+      {is_email_sent
+        ? t("email_invite_sent", { email: not_on_doenit })
+        : t("not_on_doenit_yet", { email: not_on_doenit })}
     </p>
 
     {#if error_message}

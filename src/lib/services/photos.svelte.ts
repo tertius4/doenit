@@ -238,7 +238,7 @@ class PhotoService {
       const all_photo_ids = await this.getAllPhotoIds();
       const active = new Set(photo_ids);
       const orphaned_ids = all_photo_ids.filter((id) => !active.has(id));
-      if (!!orphaned_ids.length) {
+      if (orphaned_ids.length) {
         const result = await this.deletePhotos(orphaned_ids);
         if (!result.ok) {
           const message = result.error || "Unknown error";
@@ -283,7 +283,7 @@ class PhotoService {
   /** Once per start: photos of syncing tasks that are only on this device (e.g. taken before this update). */
   async queueAllUploads(active_scopes: string[]): Promise<void> {
     if (!config.photos_enabled) return;
-    
+
     const tasks = await DB.task.findMany({ selector: { soft_deleted: { $ne: true } } });
     if (!tasks.ok) return;
 

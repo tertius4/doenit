@@ -36,7 +36,10 @@
     chosen_id = id;
 
     // At least 200ms, so the choice shows before the modal closes.
-    const [result] = await Promise.all([Api.lists.moveTasks(id === INBOX_ID ? null : id, [...selected_tasks]), wait(200)]);
+    const [result] = await Promise.all([
+      Api.lists.moveTasks(id === INBOX_ID ? null : id, [...selected_tasks]),
+      wait(200),
+    ]);
     if (!result.ok) toast.error(result.error);
     else selected_tasks.clear();
 
@@ -84,4 +87,4 @@
   </button>
 </Modal>
 
-<ModalList bind:open={is_adding} onsubmit={(id) => moveTo(id)} onclose={onclose} />
+<ModalList bind:open={is_adding} onsubmit={(id) => moveTo(id)} {onclose} />

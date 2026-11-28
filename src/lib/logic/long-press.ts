@@ -134,7 +134,7 @@ class LongPress {
   /**
    * End the press interaction
    */
-  private handleEnd(event: Event): void {
+  private handleEnd(_event: Event): void {
     this.cancelPress();
   }
 

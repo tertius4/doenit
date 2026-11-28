@@ -75,7 +75,15 @@
 <Modal bind:is_open={open} onclose={handleClose} onsubmit={saveList} class="*:space-y-4">
   <ModalHeader>{t("new_list")}</ModalHeader>
 
-  <ListForm bind:name bind:description bind:completable bind:target_date error={error_message} {name_invalid} onedit={clearError} />
+  <ListForm
+    bind:name
+    bind:description
+    bind:completable
+    bind:target_date
+    error={error_message}
+    {name_invalid}
+    onedit={clearError}
+  />
 
   <button
     class="bg-primary flex gap-1 items-center text-alt px-4 py-2 rounded-md ml-auto disabled:opacity-50"

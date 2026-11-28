@@ -24,7 +24,7 @@ const en: Record<keyof typeof af, string> = {
   api_intro: "Send tasks to Doenit from other apps, like Zapier or iOS Shortcuts.",
   api_key_copy: "Copy key",
   api_key_create: "Create",
-  api_key_created: "Key \"{{label}}\" created",
+  api_key_created: 'Key "{{label}}" created',
   api_key_created_at: "Created {{date}}",
   api_key_delete_question: "Are you sure you want to delete the API key, {{label}}?",
   api_key_done: "Done",
@@ -50,7 +50,8 @@ const en: Record<keyof typeof af, string> = {
   backup_failed: "Backup failed",
   backup_in_progress: "Creating backup…",
   backup_include_photos: "Include photos?",
-  backup_keep_safe: "The backup file is shared with you. Save it somewhere safe, such as Google Drive, and use it to restore on a new phone. Shared lists sync automatically.",
+  backup_keep_safe:
+    "The backup file is shared with you. Save it somewhere safe, such as Google Drive, and use it to restore on a new phone. Shared lists sync automatically.",
   backup_label: "Backup",
   backup_now: "Backup now",
   backup_question: "Do you want to create a backup?",
@@ -100,7 +101,8 @@ const en: Record<keyof typeof af, string> = {
   delete: "Delete",
   delete_account: "Delete account",
   delete_account_failed: "Failed to delete account",
-  delete_account_question: "Your account, shared list memberships and cloud data will be permanently deleted. Your personal tasks stay on this device.",
+  delete_account_question:
+    "Your account, shared list memberships and cloud data will be permanently deleted. Your personal tasks stay on this device.",
   delete_confirmation_multiple: "Are you sure you want to permanently delete these tasks?",
   delete_confirmation_single: "Are you sure you want to permanently delete this task?",
   delete_photo: "Delete Photo",
@@ -108,7 +110,8 @@ const en: Record<keyof typeof af, string> = {
   delete_task_confirmation: "Are you sure you want to delete this task?",
   delete_tasks: "Delete tasks",
   delete_all_done: "Delete all done tasks",
-  delete_all_done_confirmation: "Are you sure? Recurring tasks will stay in your list and only be removed from this page.",
+  delete_all_done_confirmation:
+    "Are you sure? Recurring tasks will stay in your list and only be removed from this page.",
   description: "Description",
   discard: "Discard",
   do_now_count: "Do Now · {{count}}",
@@ -156,10 +159,12 @@ const en: Record<keyof typeof af, string> = {
   sync_modal_off: "Turning it off stops syncing, but the cloud copy stays. Delete your account to remove it.",
   sync_modal_offline: "Everything still works offline. Changes sync as soon as you are back online.",
   sync_modal_title: "Your tasks will no longer only be on this device",
-  sync_modal_what: "Task names, descriptions, dates, repeats, lists and the names you gave your contacts are uploaded. Photos stay on your device.",
+  sync_modal_what:
+    "Task names, descriptions, dates, repeats, lists and the names you gave your contacts are uploaded. Photos stay on your device.",
   sync_modal_where: "They are stored on Google Firebase in Johannesburg.",
   sync_personal_tasks: "Sync personal tasks between my devices",
-  sync_personal_tasks_info: "Your personal tasks and private lists are stored in the cloud so every device you are signed in on shows the same tasks. Shared lists always sync, whether this is on or not.",
+  sync_personal_tasks_info:
+    "Your personal tasks and private lists are stored in the cloud so every device you are signed in on shows the same tasks. Shared lists always sync, whether this is on or not.",
   this_week: "This week",
   next_week: "Next week",
   this_month: "This month",
@@ -183,7 +188,8 @@ const en: Record<keyof typeof af, string> = {
   log_in_with_google: "Log in with Google",
   log_in_with_apple: "Sign in with Apple",
   copy_email_address: "Copy email address",
-  private_relay_email_hint: "You signed in with Apple and hid your email address. Share the address below so other people can invite you.",
+  private_relay_email_hint:
+    "You signed in with Apple and hid your email address. Share the address below so other people can invite you.",
   manage: "Manage",
   mark_all_as_read: "Mark all as read",
   mark_as_read: "Mark as read",
@@ -202,7 +208,7 @@ const en: Record<keyof typeof af, string> = {
   no_contacts_yet: "No contacts yet. Send an invite to get started.",
   no_date: "No Date",
   no_members_yet: "No members yet",
-  no_member_match: "Nobody matches \"{{query}}\"",
+  no_member_match: 'Nobody matches "{{query}}"',
   no_notifications: "No notifications",
   no_photo_data: "No photo data",
   no_repeat: "No repeat",
@@ -220,9 +226,9 @@ const en: Record<keyof typeof af, string> = {
   notification_invite_received_body: "{{email}} wants to connect with you.",
   notification_invite_received_title: "New contact invite",
   notification_permission_denied: "Notifications are turned off. Enable them in your device settings.",
-  notification_task_assigned_body: "Task \"{{task}}\" was assigned to you.",
+  notification_task_assigned_body: 'Task "{{task}}" was assigned to you.',
   notification_task_assigned_title: "New task assigned",
-  notification_task_completed_body: "{{user}} completed \"{{task}}\" in {{group}}.",
+  notification_task_completed_body: '{{user}} completed "{{task}}" in {{group}}.',
   notification_task_completed_title: "A task is done!",
   notification_user_left_group_body: "{{user}} left {{group}}.",
   notification_user_left_group_title: "Member left list",
@@ -352,13 +358,15 @@ const en: Record<keyof typeof af, string> = {
   other_ways: "Other ways",
   invite_by_email: "Invite by e-mail address",
   let_them_scan: "Let them scan",
-  let_them_scan_hint: "Your friend just points their phone's camera at the code. The link opens Doenit, or the web page if they don't have the app yet.",
+  let_them_scan_hint:
+    "Your friend just points their phone's camera at the code. The link opens Doenit, or the web page if they don't have the app yet.",
   or_give_them_code: "Or give them this code",
   copy_code: "Copy code",
   code_copied: "Code copied",
   new_invite_code: "Make a new code (the old one stops working)",
   share_link_instead: "Share the link instead",
-  invite_link_message: "{{name}} wants to share tasks with you on Doenit. Tap the link to connect, or enter the code {{code}} in the app:",
+  invite_link_message:
+    "{{name}} wants to share tasks with you on Doenit. Tap the link to connect, or enter the code {{code}} in the app:",
   invite_error_code_failed: "Could not make an invite code. Please try again.",
   invite_error_code_invalid: "That doesn't look like an invite code. A code has 6 letters and digits.",
   invite_error_code_unknown: "This code doesn't work (any more). Ask your friend for a new one.",
@@ -368,7 +376,8 @@ const en: Record<keyof typeof af, string> = {
   connect_request_sent: "Done! You'll be connected as soon as {{name}} opens Doenit.",
   invite_code_problem: "Couldn't connect",
   not_now: "Not now",
-  invite_open_in_app: "You've been invited to connect on Doenit (code {{code}}). Have the app? Open it there, or sign in here.",
+  invite_open_in_app:
+    "You've been invited to connect on Doenit (code {{code}}). Have the app? Open it there, or sign in here.",
   open_in_app: "Open in the app",
 
   // Lists
@@ -377,7 +386,8 @@ const en: Record<keyof typeof af, string> = {
   confirm_delete_list: "Are you sure you want to delete this list? This can't be undone.",
   confirm_delete_list_with_tasks: "This list has {{count}} tasks. What should happen to them?",
   confirm_leave_list: "Are you sure you want to leave this list? You will no longer see its tasks.",
-  confirm_share_list: "Share {{count}} tasks with {{name}}? {{name}} will also see all the old and completed tasks in this list.",
+  confirm_share_list:
+    "Share {{count}} tasks with {{name}}? {{name}} will also see all the old and completed tasks in this list.",
   contact_not_found: "Contact not found",
   contact_not_linked: "This contact hasn't joined Doenit yet",
   copy_list_id: "Copy list ID",
@@ -443,7 +453,7 @@ const en: Record<keyof typeof af, string> = {
   waiting_on: "waits on",
   repeat_with_chain: "Repeats with the first task in the chain.",
   notification_task_unblocked_title: "Your turn",
-  notification_task_unblocked_body: "\"{{before}}\" is done, so \"{{task}}\" can start.",
+  notification_task_unblocked_body: '"{{before}}" is done, so "{{task}}" can start.',
   photo_not_found: "The photo is not on this device.",
 };
 

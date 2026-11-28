@@ -22,7 +22,7 @@ const af = {
   api_intro: "Stuur take na Doenit vanaf ander apps, soos Zapier of iOS-kortpaaie.",
   api_key_copy: "Kopieer sleutel",
   api_key_create: "Skep",
-  api_key_created: "Sleutel \"{{label}}\" geskep",
+  api_key_created: 'Sleutel "{{label}}" geskep',
   api_key_created_at: "Geskep {{date}}",
   api_key_delete_question: "Is jy seker jy wil die API-sleutel, {{label}}, uitvee?",
   api_key_done: "Klaar",
@@ -48,7 +48,8 @@ const af = {
   backup_failed: "Rugsteun het misluk",
   backup_in_progress: "Besig met rugsteun…",
   backup_include_photos: "Sluit foto's in?",
-  backup_keep_safe: "Die rugsteunlêer word met jou gedeel. Stoor dit êrens veilig, soos Google Drive, en gebruik dit om op 'n nuwe foon te herstel. Gedeelde lyste word outomaties gesinkroniseer.",
+  backup_keep_safe:
+    "Die rugsteunlêer word met jou gedeel. Stoor dit êrens veilig, soos Google Drive, en gebruik dit om op 'n nuwe foon te herstel. Gedeelde lyste word outomaties gesinkroniseer.",
   backup_label: "Rugsteun",
   backup_now: "Rugsteun nou",
   backup_question: "Wil u 'n rugsteun skep?",
@@ -98,7 +99,8 @@ const af = {
   delete: "Skrap",
   delete_account: "Skrap rekening",
   delete_account_failed: "Kon nie rekening skrap nie",
-  delete_account_question: "Jou rekening, lidmaatskappe van gedeelde lyste en wolkdata sal permanent geskrap word. Jou persoonlike take bly op hierdie toestel.",
+  delete_account_question:
+    "Jou rekening, lidmaatskappe van gedeelde lyste en wolkdata sal permanent geskrap word. Jou persoonlike take bly op hierdie toestel.",
   delete_confirmation_multiple: "Is jy seker jy wil hierdie take permanent uitvee?",
   delete_confirmation_single: "Is jy seker jy wil hierdie taak permanent uitvee?",
   delete_photo: "Skrap Foto",
@@ -151,13 +153,16 @@ const af = {
   sign_in_to_use: "Teken in om hierdie funksie te gebruik.",
   sync_devices: "Sinkronisering",
   sync_modal_devices: "Dit geld vir al jou toestelle: hul persoonlike take word ook opgelaai.",
-  sync_modal_off: "As jy dit afskakel, hou dit op sinkroniseer, maar die kopie in die wolk bly. Skrap jou rekening om dit uit te vee.",
+  sync_modal_off:
+    "As jy dit afskakel, hou dit op sinkroniseer, maar die kopie in die wolk bly. Skrap jou rekening om dit uit te vee.",
   sync_modal_offline: "Alles werk steeds sonder internet. Veranderinge sinkroniseer sodra jy weer aanlyn is.",
   sync_modal_title: "Jou take sal nie meer net op hierdie toestel wees nie",
-  sync_modal_what: "Taakname, beskrywings, datums, herhalings, lyste en die name wat jy aan kontakte gegee het, word opgelaai. Foto's bly op jou toestel.",
+  sync_modal_what:
+    "Taakname, beskrywings, datums, herhalings, lyste en die name wat jy aan kontakte gegee het, word opgelaai. Foto's bly op jou toestel.",
   sync_modal_where: "Dit word op Google Firebase in Johannesburg gestoor.",
   sync_personal_tasks: "Sinkroniseer persoonlike take tussen my toestelle",
-  sync_personal_tasks_info: "Jou persoonlike take en privaat lyste word in die wolk gestoor sodat al jou toestelle waarop jy aangemeld is, dieselfde take wys. Gedeelde lyste sinkroniseer altyd, of dit aan is of nie.",
+  sync_personal_tasks_info:
+    "Jou persoonlike take en privaat lyste word in die wolk gestoor sodat al jou toestelle waarop jy aangemeld is, dieselfde take wys. Gedeelde lyste sinkroniseer altyd, of dit aan is of nie.",
   this_week: "Hierdie week",
   next_week: "Volgende week",
   this_month: "Hierdie maand",
@@ -181,7 +186,8 @@ const af = {
   log_in_with_google: "Teken met Google in",
   log_in_with_apple: "Teken met Apple in",
   copy_email_address: "Kopieer e-posadres",
-  private_relay_email_hint: "Jy het met Apple ingeteken en jou e-posadres versteek. Deel die adres hieronder sodat ander mense jou kan uitnooi.",
+  private_relay_email_hint:
+    "Jy het met Apple ingeteken en jou e-posadres versteek. Deel die adres hieronder sodat ander mense jou kan uitnooi.",
   manage: "Bestuur",
   mark_all_as_read: "Merk alles as gelees",
   mark_as_read: "Merk as gelees",
@@ -200,7 +206,7 @@ const af = {
   no_contacts_yet: "Nog geen kontakte. Stuur 'n uitnodiging om te begin.",
   no_date: "Geen datum",
   no_members_yet: "Nog geen lede nie",
-  no_member_match: "Niemand pas by \"{{query}}\" nie",
+  no_member_match: 'Niemand pas by "{{query}}" nie',
   no_notifications: "Geen kennisgewings nie",
   no_photo_data: "Geen foto data nie",
   no_repeat: "Geen herhaling",
@@ -218,9 +224,9 @@ const af = {
   notification_invite_received_body: "{{email}} wil met jou skakel.",
   notification_invite_received_title: "Nuwe kontak-uitnodiging",
   notification_permission_denied: "Kennisgewings is afgeskakel. Skakel dit aan in jou toestel se instellings.",
-  notification_task_assigned_body: "Taak \"{{task}}\" is aan jou toegeken.",
+  notification_task_assigned_body: 'Taak "{{task}}" is aan jou toegeken.',
   notification_task_assigned_title: "Nuwe taak toegeken",
-  notification_task_completed_body: "{{user}} het \"{{task}}\" in {{group}} voltooi.",
+  notification_task_completed_body: '{{user}} het "{{task}}" in {{group}} voltooi.',
   notification_task_completed_title: "'n Taak is klaar!",
   notification_user_left_group_body: "{{user}} het {{group}} verlaat.",
   notification_user_left_group_title: "Lid het lys verlaat",
@@ -275,7 +281,8 @@ const af = {
   sign_in_error_use_google: "Hierdie e-posadres is reeds aan Google gekoppel. Teken eerder met Google in.",
   sign_in_error_use_apple: "Hierdie e-posadres is reeds aan Apple gekoppel. Teken eerder met Apple in.",
   sign_in_error_other_provider: "Hierdie e-posadres is reeds aan 'n ander inteken-metode gekoppel.",
-  sign_in_error_provider_disabled: "Hierdie inteken-metode is nog nie vir Doenit aangeskakel nie. Probeer 'n ander een.",
+  sign_in_error_provider_disabled:
+    "Hierdie inteken-metode is nog nie vir Doenit aangeskakel nie. Probeer 'n ander een.",
   sign_in_error_invalid_credential: "Inteken is afgekeur. Probeer weer, of gebruik 'n ander inteken-metode.",
   sign_in_error_ios_client_id: "Google-inteken is nie in hierdie weergawe van die program opgestel nie.",
   sign_in_failed: "Inteken fout",
@@ -350,13 +357,15 @@ const af = {
   other_ways: "Ander maniere",
   invite_by_email: "Nooi per e-posadres",
   let_them_scan: "Laat hulle skandeer",
-  let_them_scan_hint: "Jou vriend rig net hulle foon se kamera op die kode. Die skakel maak Doenit oop, of die webblad as hulle nog nie die app het nie.",
+  let_them_scan_hint:
+    "Jou vriend rig net hulle foon se kamera op die kode. Die skakel maak Doenit oop, of die webblad as hulle nog nie die app het nie.",
   or_give_them_code: "Of gee hulle hierdie kode",
   copy_code: "Kopieer kode",
   code_copied: "Kode gekopieer",
   new_invite_code: "Maak 'n nuwe kode (die ou een werk dan nie meer nie)",
   share_link_instead: "Deel eerder die skakel",
-  invite_link_message: "{{name}} wil take met jou deel op Doenit. Tik op die skakel om te koppel, of tik die kode {{code}} in die app in:",
+  invite_link_message:
+    "{{name}} wil take met jou deel op Doenit. Tik op die skakel om te koppel, of tik die kode {{code}} in die app in:",
   invite_error_code_failed: "Kon nie 'n uitnooi-kode maak nie. Probeer weer.",
   invite_error_code_invalid: "Dit lyk nie soos 'n uitnooi-kode nie. 'n Kode het 6 letters en syfers.",
   invite_error_code_unknown: "Hierdie kode werk nie (meer) nie. Vra jou vriend vir 'n nuwe een.",
@@ -366,7 +375,8 @@ const af = {
   connect_request_sent: "Klaar! Julle word gekoppel sodra {{name}} Doenit oopmaak.",
   invite_code_problem: "Kon nie koppel nie",
   not_now: "Nie nou nie",
-  invite_open_in_app: "Jy is genooi om op Doenit te koppel (kode {{code}}). Het jy die app? Maak dit daar oop, of teken hier in.",
+  invite_open_in_app:
+    "Jy is genooi om op Doenit te koppel (kode {{code}}). Het jy die app? Maak dit daar oop, of teken hier in.",
   open_in_app: "Maak oop in die app",
 
   // Lists
@@ -375,7 +385,8 @@ const af = {
   confirm_delete_list: "Is jy seker jy wil hierdie lys skrap? Dit kan nie ontdoen word nie.",
   confirm_delete_list_with_tasks: "Hierdie lys het {{count}} take. Wat moet met hulle gebeur?",
   confirm_leave_list: "Is jy seker jy wil hierdie lys verlaat? Jy sien dan nie meer sy take nie.",
-  confirm_share_list: "Deel {{count}} take met {{name}}? {{name}} sal ook al die ou en voltooide take in hierdie lys sien.",
+  confirm_share_list:
+    "Deel {{count}} take met {{name}}? {{name}} sal ook al die ou en voltooide take in hierdie lys sien.",
   contact_not_found: "Kontak nie gevind nie",
   contact_not_linked: "Hierdie kontak het nog nie by Doenit aangesluit nie",
   copy_list_id: "Kopieer lys-ID",
@@ -441,7 +452,7 @@ const af = {
   waiting_on: "wag op",
   repeat_with_chain: "Herhaal saam met die eerste taak in die ketting.",
   notification_task_unblocked_title: "Jou beurt",
-  notification_task_unblocked_body: "\"{{before}}\" is klaar, so \"{{task}}\" kan begin.",
+  notification_task_unblocked_body: '"{{before}}" is klaar, so "{{task}}" kan begin.',
   photo_not_found: "Die foto is nie op hierdie toestel nie.",
 };
 

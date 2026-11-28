@@ -105,14 +105,14 @@
     <div class="flex flex-col items-center gap-4 py-12" in:fade={{ delay: 150 }}>
       <span class="text-lg">{t("empty_list")}</span>
       {#if can_add}
-      <button
-        type="button"
-        class="rounded-lg bg-card px-12 py-6 flex justify-center items-center gap-2 text-sm font-medium outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-        onclick={() => goto(create_url)}
-      >
-        <Icon name="plus" />
-        <span class="text-lg">{t("create_new_task")}</span>
-      </button>
+        <button
+          type="button"
+          class="rounded-lg bg-card px-12 py-6 flex justify-center items-center gap-2 text-sm font-medium outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          onclick={() => goto(create_url)}
+        >
+          <Icon name="plus" />
+          <span class="text-lg">{t("create_new_task")}</span>
+        </button>
       {/if}
     </div>
   {/if}
@@ -120,13 +120,13 @@
 
 <!-- FAB -->
 {#if can_add}
-<button
-  type="button"
-  onclick={() => goto(create_url)}
-  class="fixed right-4 z-30 flex h-15 w-15 items-center justify-center rounded-full bg-primary shadow-lg"
-  style="bottom: calc(89px + env(safe-area-inset-bottom));"
-  aria-label={t("add_task")}
->
-  <Icon name="plus" class="text-2xl text-white" />
-</button>
+  <button
+    type="button"
+    onclick={() => goto(create_url)}
+    class="fixed right-4 z-30 flex h-15 w-15 items-center justify-center rounded-full bg-primary shadow-lg"
+    style="bottom: calc(89px + env(safe-area-inset-bottom));"
+    aria-label={t("add_task")}
+  >
+    <Icon name="plus" class="text-2xl text-white" />
+  </button>
 {/if}

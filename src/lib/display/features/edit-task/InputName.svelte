@@ -94,8 +94,7 @@
       "border-b min-h-12 border-default p-3 w-full placeholder:text-muted outline-none focus:border-primary resize-none overflow-y-auto": true,
       "bg-card border border-default rounded-lg bg-card": true,
       "bg-error/20! border-error!": invalid,
-    }}
-  ></textarea>
+    }}></textarea>
 
   {#if can_clear && value}
     <ButtonClear onclick={clearValue} />

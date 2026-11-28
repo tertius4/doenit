@@ -9,7 +9,6 @@ export const logApiExecutionTime = query("unchecked", logApiExecutionTimeHandler
  * @param {any[]} param0.args - The arguments passed to the API function.
  */
 function logApiExecutionTimeHandler({ fn_name, elapsed, args }) {
-
   const { getClientAddress } = getRequestEvent();
 
   fn_name = fn_name.replace(/Handler$/, "");

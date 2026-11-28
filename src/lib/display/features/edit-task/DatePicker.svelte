@@ -126,11 +126,7 @@
   ></div>
 {/if}
 
-<Modal
-  bind:is_open
-  style="background: transparent; pointer-events: none;"
-  class="*:space-y-2 pointer-events-auto"
->
+<Modal bind:is_open style="background: transparent; pointer-events: none;" class="*:space-y-2 pointer-events-auto">
   <ModalHeader>{single ? t("target_date") : t("datepicker_choose_start_and_end_date")}</ModalHeader>
   <div>
     <Calendar

@@ -62,7 +62,9 @@
       <span class="truncate">{selected?.name ?? t("inbox")}</span>
     </button>
 
-    <div class="aspect-square h-12 flex items-center justify-center absolute right-0 top-0 bottom-0 pointer-events-none">
+    <div
+      class="aspect-square h-12 flex items-center justify-center absolute right-0 top-0 bottom-0 pointer-events-none"
+    >
       <Icon name="chevron-down" class="pointer-events-none {is_open ? '-rotate-180' : ''}" />
     </div>
   </div>

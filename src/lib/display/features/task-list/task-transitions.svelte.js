@@ -38,7 +38,7 @@ export function taskOut(node, params) {
 
   return {
     duration: TASK_OUT_MS,
-    css: (/** @type {number} */ t, /** @type {number} */ u) => {
+    css: (/** @type {number} */ t) => {
       const progress = 1 - t;
       const move = cubicIn(Math.min(progress / MOVE_PART, 1));
       const collapse = cubicOut(Math.max((progress - MOVE_PART) / (1 - MOVE_PART), 0));

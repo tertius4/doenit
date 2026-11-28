@@ -36,7 +36,9 @@ export class UserStateTable {
     }
   }
 
-  async upsert(data: Pick<DB.UserState, "id" | "user_id" | "active_scopes"> & Partial<DB.UserState>): AsyncResult<DB.UserState> {
+  async upsert(
+    data: Pick<DB.UserState, "id" | "user_id" | "active_scopes"> & Partial<DB.UserState>,
+  ): AsyncResult<DB.UserState> {
     try {
       const existing = await this.collection.findOne(data.id).exec();
       if (existing) {
@@ -83,9 +85,7 @@ export class UserStateTable {
   }
 
   subscribeOne$(id: string): Observable<DB.UserState | null> {
-    return this.collection
-      .findOne(id)
-      .$.pipe(map((doc) => (doc ? (doc.toJSON() as DB.UserState) : null)));
+    return this.collection.findOne(id).$.pipe(map((doc) => (doc ? (doc.toJSON() as DB.UserState) : null)));
   }
 
   async remove(id: string): AsyncResult {

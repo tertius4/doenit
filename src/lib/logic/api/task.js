@@ -8,7 +8,7 @@ import { TaskNotifier } from "$logic/notifications/TaskNotifier";
 import { leaveChain, moveTask } from "$logic/api/lists";
 import { context } from "$logic/context.svelte";
 import { cleanChecklist, resetChecklist, toggleChecklistItem } from "$logic/checklist";
-import { detach, insertAfter, isChainHead, normalize, restartChain, successorsOf, wouldCycle } from "$logic/chains";
+import { insertAfter, isChainHead, normalize, restartChain, successorsOf, wouldCycle } from "$logic/chains";
 import { NotificationService } from "$logic/notifications/NotificationService";
 
 export const updateTask = apiLogger(updateTaskHandler);
@@ -30,7 +30,7 @@ export const toggleItem = apiLogger(toggleItemHandler);
  * @returns {Promise<boolean>}
  */
 async function isTaskUpdatedHandler(task_id, updated_data) {
-  const result = !!task_id ? await DB.task.findById(task_id) : { ok: true, value: getNewTask() };
+  const result = task_id ? await DB.task.findById(task_id) : { ok: true, value: getNewTask() };
   if (!result.ok) return false;
 
   const original_task = result.value;
@@ -197,7 +197,8 @@ async function resolveList(list_id, current_list_id = null) {
   const list = await DB.list.findById(list_id);
   if (!list.ok) return list;
   if (!list.value || list.value.soft_deleted) return { ok: true, value: { list_id: null, scope_id: null } };
-  if (list.value.completed_at && list.value.id !== current_list_id) return { ok: false, error: t("project_is_completed") };
+  if (list.value.completed_at && list.value.id !== current_list_id)
+    return { ok: false, error: t("project_is_completed") };
 
   return { ok: true, value: { list_id: list.value.id, scope_id: list.value.scope_id ?? null } };
 }

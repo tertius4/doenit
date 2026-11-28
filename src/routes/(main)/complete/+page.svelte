@@ -20,7 +20,7 @@
 
   /** @type {AL.DonePageTask[]} */
   let completed_tasks = $state([]);
-  
+
   const tasks = $derived(filterTasks(completed_tasks, search_text.value));
 
   onMount(View.done_page.taskList(completed_tasks));
@@ -113,7 +113,12 @@
   {/if}
 </div>
 
-<Modal bind:is_open={is_deleting_all} onclose={() => (is_deleting_all = false)} class="*:space-y-4" onsubmit={deleteAllDone}>
+<Modal
+  bind:is_open={is_deleting_all}
+  onclose={() => (is_deleting_all = false)}
+  class="*:space-y-4"
+  onsubmit={deleteAllDone}
+>
   <ModalHeader>{t("delete_all_done")}</ModalHeader>
   <p>{t("delete_all_done_confirmation")}</p>
 

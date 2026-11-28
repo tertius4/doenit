@@ -16,4 +16,3 @@
     {@render children()}
   </button>
 </div>
-

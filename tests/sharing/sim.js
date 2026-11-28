@@ -167,7 +167,10 @@ export class Device {
     const remote_docs = this.server.fetchBySyncedAt(scope_id, since);
     for (const remote of remote_docs) this.merge(remote);
 
-    const latest = remote_docs.reduce((max, d) => (d.synced_at && d.synced_at > max ? d.synced_at : max), since ?? EPOCH);
+    const latest = remote_docs.reduce(
+      (max, d) => (d.synced_at && d.synced_at > max ? d.synced_at : max),
+      since ?? EPOCH,
+    );
     this.cursors[key] = latest;
     delete this.cursors[scope_id]; // Legacy cursor is retired on the first new-style pull.
   }
@@ -175,7 +178,8 @@ export class Device {
   /** Mirrors MergeEngine.apply. */
   merge(remote) {
     const { collection: _c, synced_at: _s, ...doc } = remote;
-    const clean = this.mode === "fixed" ? Object.fromEntries(Object.entries(doc).filter(([k]) => TASK_FIELDS.has(k))) : doc;
+    const clean =
+      this.mode === "fixed" ? Object.fromEntries(Object.entries(doc).filter(([k]) => TASK_FIELDS.has(k))) : doc;
     const local = this.local.get(clean.id);
 
     if (!local) {
