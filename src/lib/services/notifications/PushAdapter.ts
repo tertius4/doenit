@@ -1,4 +1,6 @@
+import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
+import { PushNotifications } from "@capacitor/push-notifications";
 import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 
 /** Remote (FCM) push notifications. Native only: every call is a no-op on the web. */
@@ -32,6 +34,23 @@ export const PushAdapter = {
   async deleteToken(): Promise<void> {
     if (!this.isSupported()) return;
     await FirebaseMessaging.deleteToken();
+  },
+
+  /** Clears delivered pushes and resets the iOS icon badge to 0. */
+  async clearDelivered(): Promise<void> {
+    if (!this.isSupported()) return;
+    await PushNotifications.removeAllDeliveredNotifications();
+  },
+
+  /** Calls back whenever the app comes to the foreground. Returns an unsubscribe function. */
+  async onForeground(callback: () => void): Promise<() => void> {
+    if (!this.isSupported()) return () => {};
+    const handle = await App.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) callback();
+    });
+    return () => {
+      handle.remove();
+    };
   },
 
   /** Calls back when FCM rotates the token. Returns an unsubscribe function. */

@@ -95,10 +95,13 @@ export const PushService = {
 
   /** Wires token refresh, foreground pushes and taps. Returns an unsubscribe function. */
   async listen(): Promise<() => void> {
+    const clear = () => PushAdapter.clearDelivered().catch((error) => console.warn("[push] clear failed:", error));
+    void clear();
     const unsubscribers = await Promise.all([
       PushAdapter.onTokenRefresh(() => void this.register()),
       PushAdapter.onReceived(() => void NotificationService.pull()),
       PushAdapter.onTap((payload) => void openFromPush(payload)),
+      PushAdapter.onForeground(() => void clear()),
     ]);
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
   },
