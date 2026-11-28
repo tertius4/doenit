@@ -21,9 +21,7 @@
   onclick={handleClick}
 >
   <div
-    class={[
-      "absolute top-1 w-6 h-6 bg-white rounded-full transition-transform",
-      value ? "translate-x-7" : "translate-x-1",
-    ]}
+    class="absolute top-1 left-1 w-6 h-6 bg-white rounded-full transition-transform duration-200 will-change-transform"
+    style:transform="translateX({value ? '1.5rem' : '0'})"
   ></div>
 </button>
