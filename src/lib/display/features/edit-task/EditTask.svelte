@@ -156,7 +156,7 @@
       <Icon name="important" size={20} class="m-auto" />
       <div class="flex flex-col">
         <span class="font-semibold">{t("is_this_important")}</span>
-        <span class="italic">{t("this_will_appear_higher")}</span>
+        <span class="italic text-muted">{t("this_will_appear_higher")}</span>
       </div>
       <Button
         class={{

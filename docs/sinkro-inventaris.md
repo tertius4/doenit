@@ -75,7 +75,7 @@ Alle tipes kom uit `src/lib/domain/schema/`. "Opsioneel" beteken nie in `require
 | `repeat_interval_number` | number | |
 | `repeat_specific_days` | number[] | **lww** (besluit B5) |
 | `important` | boolean | |
-| `list_id` | string, null (`null` is die Inboks) | nullable, opsioneel |
+| `list_id` | string, null (`null` is die Posbus) | nullable, opsioneel |
 | `assigned_firebase_uid` | string, null | nullable, opsioneel; sien 8.11 |
 | `photo_ids` | string[] | **`set`** (besluit B5) |
 | `checklist` | `{ id, text, done }[]`, hoogstens 100 | een veld, laaste skrywer wen (fase 3). Per-item-samevoeging kan later kom |

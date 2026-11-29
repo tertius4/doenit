@@ -77,6 +77,7 @@
   const member_initials = $derived(initialsByMember());
   const open_tasks_label = $derived(openTasksLabel());
   const members_label = $derived(membersLabel());
+  const is_private = $derived(members.length < 2);
   const no_members_label = $derived(is_shared ? t("no_members_yet") : t("just_you"));
   const member_uids = $derived(new Set(members.map((m) => m.firebase_uid)));
   const available_contacts = $derived(all_contacts.filter((c) => c.firebase_uid && !member_uids.has(c.firebase_uid)));
@@ -402,6 +403,11 @@
             {/if}
           {/if}
           <p class="text-sm text-muted">{open_tasks_label} · {members_label}</p>
+          {#if is_private && !is_loading}
+            <p class="flex items-center gap-1 rounded-full bg-card px-3 py-1 text-sm font-semibold">
+              <Icon name="lock" size={14} />{t("list_private")}
+            </p>
+          {/if}
         </div>
 
         {#if is_admin}
@@ -465,6 +471,11 @@
               </li>
             {/each}
           </ul>
+          {#if is_private && !is_loading}
+            <p class="mt-2 flex items-start gap-2 text-sm text-muted">
+              <Icon name="lock" size={14} class="mt-0.5 shrink-0" />{t("list_private_hint")}
+            </p>
+          {/if}
         </div>
 
         <!-- Add contacts (admin only). Sharing needs an account. -->

@@ -403,6 +403,9 @@ const en: Record<keyof typeof af, string> = {
   list_description: "Description (optional)",
   list_description_too_long: "The description is too long",
   list_members: "Members",
+  list_private: "Private",
+  list_private_hint:
+    "Only you can see this list. Add a contact to share it.",
   list_name: "List name",
   list_name_too_long: "The name is too long",
   list_not_found: "List not found",

@@ -72,7 +72,7 @@
         onclick={() => (color = option)}
         class={[
           "h-11 rounded-xl flex items-center justify-center bg-card border-2",
-          selected ? "border-(--color-text-0)" : "border-transparent",
+          selected ? "border-text-0" : "border-transparent",
         ]}
       >
         <span class="w-6 h-6 rounded-full" style="background: {colorVar(option)}"></span>

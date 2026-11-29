@@ -22,9 +22,9 @@
 >
   <div class="relative size-7 flex items-center justify-center">
     <div
-      class="absolute left-0 right-0 h-px border-t-4 rounded-full -rotate-45 duration-200"
+      class="absolute left-0 right-0 h-px border-t-4 rounded-full duration-200"
       class:opacity-0={!show}
-      style="transform: translate({show ? 0 : 100}%, 0%);"
+      style="transform: rotate(-45deg) translate({show ? 0 : 100}%, 0%);"
     ></div>
 
     <Icon name="search" size={28} />
