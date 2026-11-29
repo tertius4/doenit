@@ -16,6 +16,7 @@
 
   const can_share = $state(await Share.canShare());
   const multiple = $derived(selected_tasks.size > 1);
+  const share_label = $derived(`${t("share")} ${multiple ? t("tasks") : t("task")}`);
 
   async function handleShare() {
     const result = await Api.task.getShareTaskText({
@@ -44,5 +45,5 @@
   class="rounded-lg font-medium flex gap-3 items-center px-4 py-3 w-full hover:bg-card active:bg-card transition-colors"
 >
   <Icon name="share" size={16} />
-  <span>{t("share")} {multiple ? t("tasks") : t("task")}</span>
+  <span>{share_label}</span>
 </button>

@@ -36,6 +36,8 @@
   /** @type {string | undefined} */
   let end_time = $state(end?.split(" ")[1] ?? "");
 
+  const placeholder = $derived(single ? t("datepicker_choose_date") : t("datepicker_choose_dates"));
+  const modal_title = $derived(single ? t("target_date") : t("datepicker_choose_start_and_end_date"));
   const display_end = $derived(end_date ? DateUtil.format(end_date, "D MMM YYYY") : null);
   const display_start = $derived(start_date ? DateUtil.format(start_date, "D MMM YYYY") : null);
   const display_start_time = $derived(start?.split(" ")[1] ?? "");
@@ -94,7 +96,7 @@
 <div class="border border-default h-12 bg-card rounded-lg w-full flex">
   <button type="button" onclick={() => (is_open = !is_open)} class="w-full flex items-center justify-between p-2">
     {#if !start_date && !end_date}
-      <span class="text-muted">{single ? t("datepicker_choose_date") : t("datepicker_choose_dates")}</span>
+      <span class="text-muted">{placeholder}</span>
     {:else if start_date && !end_date}
       <span>{display_start} {display_start_time}</span>
     {:else if start_date && end_date}
@@ -127,7 +129,7 @@
 {/if}
 
 <Modal bind:is_open style="background: transparent; pointer-events: none;" class="*:space-y-2 pointer-events-auto">
-  <ModalHeader>{single ? t("target_date") : t("datepicker_choose_start_and_end_date")}</ModalHeader>
+  <ModalHeader>{modal_title}</ModalHeader>
   <div>
     <Calendar
       is_range_enabled={enable_range}

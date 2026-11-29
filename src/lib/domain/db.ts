@@ -62,6 +62,7 @@ class DBClass {
   /** Reopens connections the WebView closed while the app was in the background. */
   async reopen() {
     if (!this.is_initialized) return;
+
     await reopenClosed();
   }
 
@@ -216,10 +217,13 @@ async function initDB() {
       schema: schema.notification,
       migrationStrategies: { 1: (doc) => doc, 2: (doc) => doc, 3: (doc) => doc },
     },
-    // Version 1 makes a list completable (a project): existing lists are not.
+    // Version 1 makes a list completable (a project): existing lists are not. Version 2 adds an icon and a colour.
     list: {
       schema: schema.list,
-      migrationStrategies: { 1: (doc) => ({ ...doc, completable: false, target_date: null, completed_at: null }) },
+      migrationStrategies: {
+        1: (doc) => ({ ...doc, completable: false, target_date: null, completed_at: null }),
+        2: (doc) => ({ ...doc, icon: null, color: null }),
+      },
     },
     member: { schema: schema.member },
     sync_queue: { schema: schema.sync_queue },

@@ -127,7 +127,9 @@ export default class BaseTable<T> {
 
   async remove(id: string): AsyncResult {
     const doc = await this.collection.findOne(id).exec();
-    if (!doc) return { ok: false, error: `[Table] Cannot remove: document with id "${id}" not found` };
+    if (!doc) {
+      return { ok: false, error: `[Table] Cannot remove: document with id "${id}" not found` };
+    }
 
     try {
       await doc.remove();

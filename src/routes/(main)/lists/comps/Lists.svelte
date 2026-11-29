@@ -1,11 +1,13 @@
 <script>
   import Icon from "$display/comps/Icon.svelte";
   import CardList from "$display/features/lists/CardList.svelte";
+  import ListBadge from "$display/features/lists/ListBadge.svelte";
   import t from "$display/translate";
   import View from "$display/view";
   import { goto } from "$app/navigation";
   import { INBOX_ID } from "$lib";
   import { onMount } from "svelte";
+  import { slide } from "svelte/transition";
 
   /** @type {AL.ListListItem[]} */
   let lists = $state([]);
@@ -34,26 +36,32 @@
     <button
       type="button"
       onclick={() => goto(`/lists/${INBOX_ID}`)}
-      class="relative w-full flex items-center gap-3 bg-surface rounded-lg px-3 py-3 text-left active:bg-card transition-colors"
+      class="w-full min-h-15 flex items-center gap-3 bg-surface rounded-2xl py-2.5 pl-2.5 pr-3.5 text-left active:bg-card transition-colors"
     >
-      <Icon name="tasks" size={20} class="shrink-0 text-muted" />
+      <ListBadge inbox />
       <span class="flex-1 font-semibold text-lg leading-none truncate">{t("inbox")}</span>
-      <span class="text-sm text-muted font-mono">{inbox_count}</span>
+      <span class="font-mono font-semibold text-lg">{inbox_count}</span>
     </button>
 
     {#if projects.length}
       <h2 class="text-sm font-semibold text-muted px-1 pt-2">{t("projects")}</h2>
-      {#each projects as list (list.id)}
-        <CardList {list} />
-      {/each}
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {#each projects as list (list.id)}
+          <CardList {list} />
+        {/each}
+      </div>
     {/if}
 
     {#if plain_lists.length && projects.length}
       <h2 class="text-sm font-semibold text-muted px-1 pt-2">{t("lists")}</h2>
     {/if}
-    {#each plain_lists as list (list.id)}
-      <CardList {list} />
-    {/each}
+    {#if plain_lists.length}
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {#each plain_lists as list (list.id)}
+          <CardList {list} />
+        {/each}
+      </div>
+    {/if}
 
     {#if !lists.length}
       <div class="flex flex-col items-center justify-center gap-4 pt-16 text-center">
@@ -79,9 +87,11 @@
       </button>
 
       {#if show_completed}
-        {#each completed as list (list.id)}
-          <CardList {list} />
-        {/each}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" transition:slide>
+          {#each completed as list (list.id)}
+            <CardList {list} />
+          {/each}
+        </div>
       {/if}
     {/if}
   </div>

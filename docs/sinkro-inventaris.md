@@ -75,7 +75,7 @@ Alle tipes kom uit `src/lib/domain/schema/`. "Opsioneel" beteken nie in `require
 | `repeat_interval_number` | number | |
 | `repeat_specific_days` | number[] | **lww** (besluit B5) |
 | `important` | boolean | |
-| `list_id` | string, null (`null` is die Inboks) | nullable, opsioneel |
+| `list_id` | string, null (`null` is die Posbus) | nullable, opsioneel |
 | `assigned_firebase_uid` | string, null | nullable, opsioneel; sien 8.11 |
 | `photo_ids` | string[] | **`set`** (besluit B5) |
 | `checklist` | `{ id, text, done }[]`, hoogstens 100 | een veld, laaste skrywer wen (fase 3). Per-item-samevoeging kan later kom |
@@ -84,8 +84,9 @@ Alle tipes kom uit `src/lib/domain/schema/`. "Opsioneel" beteken nie in `require
 | `scope_id` | string, null | volg die lys se scope. 'n Skuif na 'n ander scope maak 'n nuwe dokument (`stableId`) en 'n grafsteen (`moveTask` in `logic/api/lists.ts`); sien 8.2 |
 | valt weg | `soft_deleted`, `version`, `device_id`, `field_times` | |
 
-**`list`** (skema 1, `sync-table`, sinkroniseer per veld): `name`, `description`, `owner_id` (onveranderlik), `scope_id`,
-`completable`, `target_date` en `completed_at` (fase 2: projekte; nuwe velde vra 'n hoër `min_version`),
+**`list`** (skema 2, `sync-table`, sinkroniseer per veld): `name`, `description`, `owner_id` (onveranderlik), `scope_id`,
+`completable`, `target_date` en `completed_at` (fase 2: projekte), `icon` en `color` (ids uit `logic/list-style.ts`;
+'n onbekende id word as geen ikoon of grys gewys). Nuwe velde vra 'n hoër `min_version`,
 plus die wegvallers. 'n Privaat lys het `scope_id: null` en sinkroniseer deur die eienaar se `personal_{uid}`. By die
 eerste deel kry dit sy eie scope, gelyk aan sy `id` (`ensureListScope` in `lists.ts`), en sy take skuif daarheen.
 `firestore.scopeDeleted` lees `scopes/{id}/items/{id}`, so die lys se dokument-id moet die scope bly.

@@ -3,7 +3,7 @@ import { checklistLabel } from "$logic/checklist";
 import { isWaiting, orderChains, wouldCycle } from "$logic/chains";
 import DB from "$domain/db";
 import DateUtil from "$display/date-util";
-import { getGroup, INBOX_ID, listIcon } from "$lib";
+import { getGroup, INBOX_ID } from "$lib";
 import { context } from "$logic/context.svelte";
 import { combineLatest, distinctUntilChanged, map, switchMap } from "rxjs";
 import { visible$ } from "./visible";
@@ -86,13 +86,21 @@ function subscribeOptions(current_id = null) {
       const open_lists = lists.filter((list) => !list.completed_at || list.id === current_id);
 
       return [
-        { id: INBOX_ID, name: t("inbox"), task_count: counts.get(INBOX_ID) || 0, is_shared: false, icon: "tasks" },
+        {
+          id: INBOX_ID,
+          name: t("inbox"),
+          task_count: counts.get(INBOX_ID) || 0,
+          is_shared: false,
+          icon: null,
+          color: null,
+        },
         ...open_lists.map((list) => ({
           id: list.id,
           name: list.name,
           task_count: counts.get(list.id) || 0,
           is_shared: !!list.scope_id,
-          icon: listIcon(list),
+          icon: list.icon ?? null,
+          color: list.color ?? null,
         })),
       ];
     }),
@@ -196,6 +204,8 @@ function subscribeListList(list_id) {
           completable: !!list.completable,
           target_date: list.target_date ?? null,
           completed_at: list.completed_at ?? null,
+          icon: list.icon ?? null,
+          color: list.color ?? null,
           members: formatted_names.sort((a, b) => {
             if (a.is_me && !b.is_me) return -1;
             if (!a.is_me && b.is_me) return 1;

@@ -22,6 +22,16 @@
   let open = $state(false);
   let is_loading = $state(false);
 
+  const confirm_text = $derived(confirmText());
+
+  function confirmText() {
+    if (task_count) {
+      return t("confirm_delete_list_with_tasks", { count: task_count });
+    }
+
+    return t("confirm_delete_list");
+  }
+
   /** @param {boolean} keep_tasks */
   async function confirmDelete(keep_tasks) {
     if (is_loading) return;
@@ -38,7 +48,7 @@
   }
 </script>
 
-<button type="button" class="flex gap-1 items-center text-sm text-error" onclick={() => (open = true)}>
+<button type="button" class="min-h-11 flex gap-1.5 items-center font-semibold text-error" onclick={() => (open = true)}>
   <Icon name="trash" size={18} />
   <span>{t("delete_list")}</span>
 </button>
@@ -46,7 +56,7 @@
 <Modal bind:is_open={open} close_on_outside_click={false}>
   <ModalHeader>{t("delete_list")}</ModalHeader>
   <p class="text-sm mt-4 mb-6">
-    {task_count ? t("confirm_delete_list_with_tasks", { count: task_count }) : t("confirm_delete_list")}
+    {confirm_text}
     {#if is_shared}
       {t("delete_list_shared_warning")}
     {/if}

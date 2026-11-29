@@ -5,7 +5,8 @@ import { context } from "$logic/context.svelte";
 import firestore from "$services/firestore";
 import * as env from "$env/static/public";
 
-const SEND_EMAIL_INVITE_URL = `https://africa-south1-${env.PUBLIC_FIREBASE_PROJECT_ID}.cloudfunctions.net/sendEmailInvite`;
+const FUNCTIONS_HOST = `africa-south1-${env.PUBLIC_FIREBASE_PROJECT_ID}.cloudfunctions.net`;
+const SEND_EMAIL_INVITE_URL = `https://${FUNCTIONS_HOST}/sendEmailInvite`;
 
 export const send = apiLogger(sendInviteHandler);
 export const setContactName = apiLogger(setContactNameHandler);
@@ -26,7 +27,10 @@ async function sendInviteHandler(to_email: string): AsyncResult<DB.ContactInvite
   if (!result.ok) return result;
 
   const notified = await NotificationService.createInviteReceived(result.value);
-  if (!notified.ok) console.warn("[invites] failed to create notification:", notified.error);
+  if (!notified.ok) {
+    console.warn("[invites] failed to create notification:", notified.error);
+  }
+
   return result;
 }
 

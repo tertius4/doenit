@@ -2,6 +2,7 @@
   import { fly, slide } from "svelte/transition";
   import Icon from "$display/comps/Icon.svelte";
   import t from "$display/translate";
+  import { getInitials } from "$lib";
 
   /**
    * @typedef {Object} Props
@@ -29,7 +30,7 @@
 </script>
 
 <div in:slide out:fly={{ x: 100 }} class="bg-surface rounded-lg pl-2">
-  <button type="button" {onclick} class="grid grid-cols-[40px_1fr_auto] items-center w-full text-left">
+  <button type="button" {onclick} class="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center w-full text-left">
     <div class="relative bg-card h-8 mr-2 aspect-square rounded-full overflow-hidden">
       {#if avatar_url}
         <img
@@ -46,7 +47,7 @@
       >
         {#if name}
           <span class="text-sm font-semibold text-muted uppercase">
-            {name.trim().charAt(0)}
+            {getInitials(name, 1)}
           </span>
         {:else}
           <Icon name="user" size={24} />
@@ -54,7 +55,7 @@
       </div>
     </div>
 
-    <div class="py-3 w-full truncate">
+    <div class="py-3 w-full min-w-0 truncate">
       <p class="text-lg font-semibold truncate">{name ?? email_address ?? ""}</p>
       {#if name && email_address}
         <p class="text-sm text-muted truncate">{email_address}</p>

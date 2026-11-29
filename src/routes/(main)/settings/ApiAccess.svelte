@@ -16,9 +16,7 @@
 
   let show = $state(false);
   /** The API needs Sync, so tasks sent through it reach every device. */
-  const disabled_message = $derived(
-    !context.user ? t("sign_in_to_use") : !Api.personal_sync.isEnabled() ? t("api_requires_sync") : "",
-  );
+  const disabled_message = $derived(disabledMessage());
   let loaded = $state(false);
   let loading = $state(false);
   let load_failed = $state(false);
@@ -33,6 +31,14 @@
   $effect(() => {
     if (show && !loaded) load();
   });
+
+  function disabledMessage() {
+    if (!context.user) {
+      return t("sign_in_to_use");
+    }
+
+    return Api.personal_sync.isEnabled() ? "" : t("api_requires_sync");
+  }
 
   async function load() {
     loaded = true;

@@ -68,7 +68,8 @@
       <OptionList
         is_selected={option.id === chosen_id}
         label={option.name}
-        icon={option.icon}
+        list={option}
+        icon={option.is_shared ? "users" : undefined}
         onclick={() => moveTo(option.id)}
       />
     {/each}

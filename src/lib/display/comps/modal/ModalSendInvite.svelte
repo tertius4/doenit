@@ -41,6 +41,9 @@
   let not_on_doenit = $state("");
   let is_email_sent = $state(false);
 
+  const invite_message = $derived(inviteMessage());
+  const share_label = $derived(is_email_sent ? t("send_message_too") : t("share_invite_link_title"));
+
   /** @returns {Promise<string | null>} */
   async function loadCode() {
     if (my_code) return my_code;
@@ -193,6 +196,22 @@
     }
 
     open = false;
+  }
+
+  function inviteMessage() {
+    if (is_email_sent) {
+      return t("email_invite_sent", { email: not_on_doenit });
+    }
+
+    return t("not_on_doenit_yet", { email: not_on_doenit });
+  }
+
+  function handleShare() {
+    if (is_email_sent) {
+      return handleShareToEmail(not_on_doenit);
+    }
+
+    return handleShareLink();
   }
 
   // Modal reads its onsubmit prop once, so branch here instead of swapping handlers.
@@ -429,9 +448,7 @@
   {:else if not_on_doenit}
     <ModalHeader>{t("invite_to_doenit")}</ModalHeader>
     <p class="text-sm text-muted">
-      {is_email_sent
-        ? t("email_invite_sent", { email: not_on_doenit })
-        : t("not_on_doenit_yet", { email: not_on_doenit })}
+      {invite_message}
     </p>
 
     {#if error_message}
@@ -442,10 +459,10 @@
       <button
         type="button"
         class="px-4 py-2 rounded-md bg-card flex gap-1 items-center whitespace-nowrap"
-        onclick={() => (is_email_sent ? handleShareToEmail(not_on_doenit) : handleShareLink())}
+        onclick={handleShare}
       >
         <Icon name="share" size={20} />
-        {is_email_sent ? t("send_message_too") : t("share_invite_link_title")}
+        {share_label}
       </button>
       {#if !is_email_sent}
         <button

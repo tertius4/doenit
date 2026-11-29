@@ -150,7 +150,8 @@ class PhotoService {
     if (!config.photos_enabled) return { ok: false, error: "Photos are not enabled" };
 
     try {
-      if (!(await this.exists(photo_id))) {
+      const is_on_device = await this.exists(photo_id);
+      if (!is_on_device) {
         const downloaded = await this.download(photo_id, scope_id);
         if (!downloaded.ok) return downloaded;
       }
@@ -222,8 +223,15 @@ class PhotoService {
    */
   async deletePhotos(photo_ids: string[]): AsyncResult {
     const results = await Promise.all(photo_ids.map((id) => this.deletePhoto(id)));
-    const errors = results.filter((r) => !r.ok).map((r) => r.error);
+    const errors: string[] = [];
+    for (const result of results) {
+      if (!result.ok) {
+        errors.push(result.error);
+      }
+    }
+
     if (errors.length) return { ok: false, error: errors.join(", ") };
+
     return { ok: true };
   }
 
@@ -297,7 +305,10 @@ class PhotoService {
 
   /** Uploads one photo (a "photo" item in the sync queue). A photo that is no longer on this device is skipped. */
   async upload(photo_id: string, scope_id: string): AsyncResult {
-    if (!(await this.exists(photo_id))) return { ok: true };
+    const is_on_device = await this.exists(photo_id);
+    if (!is_on_device) {
+      return { ok: true };
+    }
 
     const file = await Filesystem.readFile({ path: `${PHOTO_DIR}/${photo_id}`, directory: Directory.Data });
     const signed = await this.signedUrl("upload", scope_id, photo_id);
@@ -379,8 +390,12 @@ class PhotoService {
     localStorage.setItem(UPLOADED_KEY, JSON.stringify(uploaded));
 
     if (!config.photos_enabled) return;
+
     const tasks = await DB.task.findMany({ selector: { soft_deleted: { $ne: true } } });
-    if (tasks.ok) await this.cleanupOrphanedPhotos(tasks.value.flatMap((task) => task.photo_ids ?? []));
+    if (tasks.ok) {
+      const photo_ids = tasks.value.flatMap((task) => task.photo_ids ?? []);
+      await this.cleanupOrphanedPhotos(photo_ids);
+    }
   }
 
   /**
@@ -429,12 +444,16 @@ export const tempMediaManager = new TempMediaManager();
 function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
   const binary = atob(base64.replace(/^data:[^,]*,/, ""));
   const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
   return bytes;
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
   return btoa(binary);
 }

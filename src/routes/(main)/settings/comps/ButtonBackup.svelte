@@ -13,6 +13,9 @@
   /** @type {Props & Record<string, any>} */
   let { is_loading = false, onclick, ...rest } = $props();
 
+  const icon_name = $derived(is_loading ? "loading" : "download-cloud");
+  const label = $derived(is_loading ? t("backup_in_progress") : t("backup_now"));
+
   function openModal() {
     const component = mount(ModalBackup, {
       target: document.body,
@@ -33,6 +36,6 @@
   disabled={is_loading}
   onclick={openModal}
 >
-  <Icon name={is_loading ? "loading" : "download-cloud"} class="text-3xl mx-1 my-auto" />
-  <p class="font-medium">{is_loading ? t("backup_in_progress") : t("backup_now")}</p>
+  <Icon name={icon_name} class="text-3xl mx-1 my-auto" />
+  <p class="font-medium">{label}</p>
 </button>

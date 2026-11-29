@@ -45,7 +45,8 @@ class SyncEngine {
 
     this.running = true;
     try {
-      if (await versionGate.isOutdated()) return;
+      const is_outdated = await versionGate.isOutdated();
+      if (is_outdated) return;
 
       do {
         this.dirty = false;

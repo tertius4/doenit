@@ -83,7 +83,8 @@ async function openStorePageHandler(): AsyncResult {
 async function sendSupportEmailHandler(): AsyncResult<string> {
   const SUPPORT_EMAIL = "doenitapp@gmail.com";
   const deviceInfo = await Device.getInfo();
-  const device = `${deviceInfo.manufacturer} ${deviceInfo.model} - ${deviceInfo.operatingSystem} ${deviceInfo.osVersion}`;
+  const os = `${deviceInfo.operatingSystem} ${deviceInfo.osVersion}`;
+  const device = `${deviceInfo.manufacturer} ${deviceInfo.model} - ${os}`;
   const subject = encodeURIComponent(`Fout in Doenit ${context.app_state.app_version} - ${device}`);
   return { ok: true, value: `mailto:${SUPPORT_EMAIL}?subject=${subject}` };
 }

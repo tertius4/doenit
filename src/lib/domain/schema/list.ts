@@ -9,7 +9,7 @@ export const list: RxJsonSchema<DB.List> = {
   primaryKey: "id",
   required: [],
   type: "object",
-  version: 1,
+  version: 2,
   title: "list",
   description: "Lists that hold tasks",
   properties: {
@@ -35,5 +35,9 @@ export const list: RxJsonSchema<DB.List> = {
     target_date: { type: ["string", "null"] },
     /** When the project was completed, YYYY-MM-DD HH:mm:ss. Only on a completable list. */
     completed_at: { type: ["string", "null"] },
+    /** An id from LIST_ICONS (logic/list-style.ts); null: the card shows the first letter of the name. */
+    icon: { type: ["string", "null"] },
+    /** An id from LIST_COLORS; null: grey. */
+    color: { type: ["string", "null"] },
   },
 };

@@ -85,6 +85,7 @@ async function signInHandler(provider: SocialProvider = "google"): AsyncResult {
       signInWithCredential(firestore.getAuth(), credential),
     );
     if (firebase_result === TIMED_OUT) return err("sign_in_timeout:firebase_credential");
+
     firebase_uid = firebase_result.user.uid;
   } catch (e) {
     return { ok: false, error: await credentialError(e, result.value.email) };
@@ -109,7 +110,8 @@ async function signInHandler(provider: SocialProvider = "google"): AsyncResult {
 
   // Not fatal: by here Firebase and the local session are both signed in, so failing the whole
   // sign-in over a slow app-state load would be worse than starting with partial state.
-  if ((await bounded("init_app", 30_000, initApp(local_result.value.id))) === TIMED_OUT) {
+  const init_app_result = await bounded("init_app", 30_000, initApp(local_result.value.id));
+  if (init_app_result === TIMED_OUT) {
     console.warn("[auth] initApp timed out; signed in with partial app state");
   }
 

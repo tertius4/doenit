@@ -15,7 +15,8 @@ export async function load() {
   if (browser && window.opener && localStorage.getItem(OAUTH_PENDING_KEY)) {
     const { SocialLogin } = await import("@capgo/capacitor-social-login");
     await SocialLogin.handleRedirectCallback();
-    await auth.initialize({ web_client_id: config.google_web_client_id }); // Ensure auth is initialized to clear any internal state
+    // Ensure auth is initialized to clear any internal state
+    await auth.initialize({ web_client_id: config.google_web_client_id });
     return { ready: Promise.resolve(false) }; // window.close() is called internally
   }
 

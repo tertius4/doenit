@@ -213,7 +213,10 @@ export const NotificationService = {
     for (const notification of remote) {
       // Our own markAsRead writes come back on the next pull; skip what is already up to date locally.
       const local = await DB.notification.findById(notification.id);
-      if (local.ok && local.value && local.value.updated_at >= notification.updated_at) continue;
+      const is_up_to_date = local.ok && local.value && local.value.updated_at >= notification.updated_at;
+      if (is_up_to_date) {
+        continue;
+      }
 
       await DB.notification.upsert(notification);
     }
@@ -223,7 +226,9 @@ export const NotificationService = {
 
   async markAsRead(notification: DB.Notification): AsyncResult<DB.Notification> {
     const my_uid = myFirebaseUid();
-    if (!my_uid || notification.user_id !== my_uid) return { ok: false, error: "Not your notification" };
+    if (!my_uid || notification.user_id !== my_uid) {
+      return { ok: false, error: "Not your notification" };
+    }
 
     const read_at = notification.read_at ?? new Date().toISOString();
     const updated: DB.Notification = {
@@ -259,7 +264,9 @@ export const NotificationService = {
 
     try {
       // Local first so reading works offline; the remote write is best-effort.
-      for (const notification of updated) await DB.notification.upsert(notification);
+      for (const notification of updated) {
+        await DB.notification.upsert(notification);
+      }
       firestore
         .upsertNotifications(my_uid, updated)
         .catch((error) => console.warn("[notifications] failed to sync read state:", error));

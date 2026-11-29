@@ -7,7 +7,7 @@
   import Api from "$logic/api";
 
   /**
-   * Creates a new private list. Editing and sharing a list happens in EditList / ModalEditListInfo.
+   * Creates a new private list. Editing and sharing a list happens on its settings page (EditList).
    *
    * @typedef {Object} Props
    * @prop {boolean} [open=false] - Whether the modal is open.
@@ -23,6 +23,10 @@
   let completable = $state(false);
   /** @type {string | null} */
   let target_date = $state(null);
+  /** @type {string | null} */
+  let icon = $state(null);
+  /** @type {string | null} */
+  let color = $state(null);
   let error_message = $state("");
   let name_invalid = $state(false);
   let is_loading = $state(false);
@@ -32,6 +36,8 @@
     description = "";
     completable = false;
     target_date = null;
+    icon = null;
+    color = null;
     error_message = "";
     name_invalid = false;
   }
@@ -55,7 +61,7 @@
     is_loading = true;
 
     try {
-      const result = await Api.lists.save({ name, description, completable, target_date });
+      const result = await Api.lists.save({ name, description, completable, target_date, icon, color });
       if (!result.ok) return (error_message = result.error);
 
       reset();
@@ -80,6 +86,9 @@
     bind:description
     bind:completable
     bind:target_date
+    bind:icon
+    bind:color
+    focus_name
     error={error_message}
     {name_invalid}
     onedit={clearError}

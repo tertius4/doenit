@@ -20,6 +20,8 @@
 
   let is_loading = $state(false);
 
+  const direction_label = $derived(is_incoming ? t("invite_received") : t("invite_sent"));
+
   /** @param {"accept" | "reject" | "cancel"} action */
   async function handleAction(action) {
     is_loading = true;
@@ -57,7 +59,7 @@
       <div class="min-w-0">
         <p class="font-semibold truncate text-sm">{other_email}</p>
         <p class="text-xs {status_class[status]}">
-          {is_incoming ? t("invite_received") : t("invite_sent")} · {status_label[status]}
+          {direction_label} · {status_label[status]}
         </p>
       </div>
     </div>

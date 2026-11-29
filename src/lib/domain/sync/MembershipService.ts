@@ -90,7 +90,8 @@ export const MembershipService = {
     await Promise.all(
       group_scopes.map(async (scope_id) => {
         try {
-          if (await firestore.scopeDeleted(scope_id)) stale.push(scope_id);
+          const is_deleted = await firestore.scopeDeleted(scope_id);
+          if (is_deleted) stale.push(scope_id);
         } catch (err) {
           console.warn(`[MembershipService] Could not verify scope ${scope_id}:`, err);
         }

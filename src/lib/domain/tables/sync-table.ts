@@ -90,7 +90,9 @@ export default class Table<T> extends BaseTable<T & DB.MetaDataShared> {
   }
 
   async update(id: string, changes: Partial<T>): AsyncResult<T & DB.MetaDataShared> {
-    if (!Object.keys(changes).length) return err("[Table] No changes provided") as Result<T & DB.MetaDataShared>;
+    if (!Object.keys(changes).length) {
+      return err("[Table] No changes provided") as Result<T & DB.MetaDataShared>;
+    }
 
     try {
       const doc = await this.collection.findOne(id).exec();
@@ -131,7 +133,9 @@ export default class Table<T> extends BaseTable<T & DB.MetaDataShared> {
       if (!unique_ids.length) return { ok: true };
 
       const docs = await this.collection.find({ selector: { id: { $in: unique_ids } } } as any).exec();
-      if (docs.length !== unique_ids.length) return err("[Table] Cannot remove: some documents were not found");
+      if (docs.length !== unique_ids.length) {
+        return err("[Table] Cannot remove: some documents were not found");
+      }
 
       const date = new Date().toISOString();
       const updated = await Promise.all(
@@ -212,9 +216,13 @@ export default class Table<T> extends BaseTable<T & DB.MetaDataShared> {
     });
   }
 
-  /** `{ field_times }` with the fields this write changes stamped, for collections that merge per field (see field-times.ts). */
+  /**
+   * `{ field_times }` with the fields this write changes stamped,
+   * for collections that merge per field (see field-times.ts).
+   */
   private fieldTimes(before: Record<string, any>, changes: Record<string, any>, now: string) {
     if (!("field_times" in this.collection.schema.jsonSchema.properties)) return {};
+
     return { field_times: stampChanges(before, { ...before, ...changes }, now) };
   }
 
@@ -223,7 +231,10 @@ export default class Table<T> extends BaseTable<T & DB.MetaDataShared> {
     if (doc.scope_id) return doc.scope_id;
 
     const uid = context.user?.firebase_uid;
-    if (!uid || doc.owner_id !== context.user?.id || !PERSONAL_TABLES.includes(this.collection.name)) return null;
+    const is_personal_table = PERSONAL_TABLES.includes(this.collection.name);
+    if (!uid || doc.owner_id !== context.user?.id || !is_personal_table) {
+      return null;
+    }
 
     const scope_id = personalScope(uid);
     return context.active_scopes.includes(scope_id) ? scope_id : null;

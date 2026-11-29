@@ -25,7 +25,7 @@
   }
 </script>
 
-<button type="button" class="flex gap-1 items-center text-sm text-error" onclick={() => (open = true)}>
+<button type="button" class="min-h-11 flex gap-1.5 items-center font-semibold text-error" onclick={() => (open = true)}>
   <Icon name="leave" size={18} />
   <span>{t("leave_list")}</span>
 </button>

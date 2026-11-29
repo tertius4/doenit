@@ -3,7 +3,8 @@
   import Icon from "$display/comps/Icon.svelte";
   import Drawer from "$display/comps/Drawer.svelte";
   import Api from "$logic/api";
-  import { wait } from "$lib";
+  import { context } from "$logic/context.svelte";
+  import { getInitials, wait } from "$lib";
 
   /**
    * @typedef {DB.Member & { is_me?: boolean, contact: { name?: string, email_address: string } | null }} ListMember
@@ -47,6 +48,15 @@
     members.filter((m) => !m.is_me).sort((a, b) => displayName(a).localeCompare(displayName(b), "af")),
   );
   const has_search = $derived(members.length > SEARCH_THRESHOLD);
+  const my_name = $derived(context.user?.name || context.user?.email_address);
+  const initials = $derived(
+    new Map(
+      members.map((m) => [
+        m.firebase_uid,
+        getInitials(m.is_me ? my_name : m.contact?.name || m.contact?.email_address),
+      ]),
+    ),
+  );
 
   const strip_members = $derived.by(() => {
     let shown = others;
@@ -97,24 +107,6 @@
   }
 
   /**
-   * @param {ListMember} member
-   * @returns {string}
-   */
-  function initials(member) {
-    if (member.is_me) return t("me").slice(0, 2).toUpperCase();
-    const name = member.contact?.name?.trim();
-    if (name) {
-      return name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase();
-    }
-    return member.contact?.email_address?.[0]?.toUpperCase() || "?";
-  }
-
-  /**
    * A fixed colour per person, so someone always looks the same.
    * @param {string} firebase_uid
    */
@@ -157,7 +149,7 @@
     ]}
   >
     {#if member}
-      {initials(member)}
+      {initials.get(member.firebase_uid)}
     {:else}
       <Icon name="users" size={22} />
     {/if}
@@ -235,7 +227,7 @@
           bind:value={query}
           placeholder={t("search_member")}
           aria-label={t("search_member")}
-          class="bg-card border border-default h-12 w-full rounded-lg pl-10 pr-3 placeholder:text-muted outline-none focus:ring-1 ring-primary"
+          class="field h-12 w-full pl-10 pr-3"
         />
       </div>
 

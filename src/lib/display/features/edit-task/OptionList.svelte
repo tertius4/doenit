@@ -1,5 +1,7 @@
 <script>
   import Icon from "$display/comps/Icon.svelte";
+  import ListBadge from "$display/features/lists/ListBadge.svelte";
+  import { INBOX_ID } from "$lib";
 
   /**
    * @typedef {Object} Props
@@ -7,10 +9,11 @@
    * @prop {string} label
    * @prop {() => void} onclick
    * @prop {string} [icon] - Shown after the label, e.g. "users" for a shared list.
+   * @prop {AL.ListOption} [list] - A list option: its badge is shown before the label.
    */
 
   /** @type {Props} */
-  const { label, is_selected, onclick, icon } = $props();
+  const { label, is_selected, onclick, icon, list } = $props();
 </script>
 
 <button
@@ -36,6 +39,9 @@
   </div>
 
   <div class="w-full p-1 flex items-center gap-2 min-w-0">
+    {#if list}
+      <ListBadge icon={list.icon} color={list.color} name={list.name} inbox={list.id === INBOX_ID} size="sm" />
+    {/if}
     <span class="truncate">{label}</span>
     {#if icon}<Icon name={icon} size={16} class="shrink-0 text-muted" />{/if}
   </div>

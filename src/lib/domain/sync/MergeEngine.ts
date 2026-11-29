@@ -5,7 +5,10 @@ import { isPersonalScope } from "./scopes";
 import { context } from "$logic/context.svelte";
 
 class MergeEngine {
-  /** Applies a pulled document. `scope_id` is the scope it was pulled from (a personal document keeps scope_id null). */
+  /**
+   * Applies a pulled document.
+   * `scope_id` is the scope it was pulled from (a personal document keeps scope_id null).
+   */
   async apply(remote: Record<string, any> & DB.MetaDataShared, scope_id: string) {
     // TODO: getCollection, moet getSyncCollection wees.
     const collection = DB.getCollection(remote.collection);
@@ -13,7 +16,10 @@ class MergeEngine {
     // stay in Firestore; skipping them keeps the rest of the scope syncing.
     if (!collection) return;
     const doc_result = await collection.findById(remote.id);
-    if (!doc_result.ok) throw new Error(`Document ${remote.id} not found in collection ${remote.collection}`);
+    if (!doc_result.ok) {
+      throw new Error(`Document ${remote.id} not found in collection ${remote.collection}`);
+    }
+
     const local = doc_result.value as (Record<string, any> & DB.MetaDataShared) | null;
 
     // The schema rejects unknown fields, so keep only the ones this app version knows (this also drops `collection`).
@@ -29,7 +35,9 @@ class MergeEngine {
       if (isPersonalScope(scope_id) && context.user) known.owner_id = context.user.id;
 
       const result = await collection.createRaw(known as any);
-      if (!result.ok) console.warn(`[MergeEngine] Could not store ${remote.collection}:${remote.id}:`, result.error);
+      if (!result.ok) {
+        console.warn(`[MergeEngine] Could not store ${remote.collection}:${remote.id}:`, result.error);
+      }
       return;
     }
 
@@ -37,7 +45,9 @@ class MergeEngine {
     if (!("field_times" in fields)) {
       if (shouldApplyRemote(local, known)) {
         const result = await collection.updateRaw(known.id, known as any);
-        if (!result.ok) console.warn(`[MergeEngine] Could not update ${remote.collection}:${remote.id}:`, result.error);
+        if (!result.ok) {
+          console.warn(`[MergeEngine] Could not update ${remote.collection}:${remote.id}:`, result.error);
+        }
       }
       return;
     }

@@ -263,7 +263,8 @@ async function firebaseSessionMatches(user_id: string | null): Promise<boolean> 
  * Sync waits for it: syncing with a Firebase user that is missing or changed would only fail.
  */
 async function verifySessionThenSync(user_id: string | null, firebase_uid: string | null) {
-  if (user_id && !(await firebaseSessionMatches(user_id))) {
+  const is_session_matching = user_id ? await firebaseSessionMatches(user_id) : true;
+  if (user_id && !is_session_matching) {
     // The user may have signed in or out while the check ran; then that flow owns the session.
     const session = await DB.session.get();
     if (!session.ok || session.value.user_id !== user_id) return;

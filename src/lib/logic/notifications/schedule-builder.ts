@@ -145,12 +145,15 @@ export function parseLocalDate(value: string | null | undefined, boundary: "star
 
   const [, year, month, day, hours, minutes] = match;
   const has_time = hours !== undefined;
+  const is_end = boundary === "end";
+  const default_hours = is_end ? 23 : 0;
+  const default_minutes = is_end ? 59 : 0;
   const date = new Date(
     Number(year),
     Number(month) - 1,
     Number(day),
-    has_time ? Number(hours) : boundary === "end" ? 23 : 0,
-    has_time ? Number(minutes) : boundary === "end" ? 59 : 0,
+    has_time ? Number(hours) : default_hours,
+    has_time ? Number(minutes) : default_minutes,
     0,
     0,
   );

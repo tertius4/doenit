@@ -45,6 +45,7 @@ const isPersonal = (doc: { scope_id?: string | null }) => !doc.scope_id;
 /** Decides what to do with an incoming document, last write wins. */
 export function mergeDoc(existing: { updated_at: string } | null, incoming: { updated_at: string }) {
   if (!existing) return "add";
+
   return incoming.updated_at > existing.updated_at ? "update" : "skip";
 }
 
@@ -52,6 +53,7 @@ export async function createBackup(options: { photos: boolean }): AsyncResult {
   try {
     const tasks = await DB.task.findMany({});
     if (!tasks.ok) return tasks;
+
     const lists = await DB.list.findMany({});
     if (!lists.ok) return lists;
 
@@ -124,9 +126,13 @@ export async function restoreBackup(base64: string): AsyncResult<RestoreSummary>
 
     await restorePhotos(zip);
 
-    const settings = Object.fromEntries(
-      SETTING_KEYS.filter((k) => backup.settings?.[k] !== undefined).map((k) => [k, backup.settings[k]]),
-    );
+    const settings: Record<string, any> = {};
+    for (const key of SETTING_KEYS) {
+      if (backup.settings?.[key] !== undefined) {
+        settings[key] = backup.settings[key];
+      }
+    }
+
     if (Object.keys(settings).length) {
       const updated = await Api.settings.update(settings);
       if (!updated.ok) return updated;

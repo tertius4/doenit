@@ -42,10 +42,7 @@
     type="text"
     {value}
     oninput={handleInput}
-    class={[
-      "bg-card border border-default p-2 h-12 w-full rounded-lg placeholder:text-muted outline-none focus:ring-1 ring-primary",
-      rest.class ?? "",
-    ]}
+    class={["field px-3 h-12 w-full", rest.class ?? ""]}
   />
 
   {#if can_clear && value}

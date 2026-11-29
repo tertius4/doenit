@@ -2,6 +2,7 @@
   import Icon from "$display/comps/Icon.svelte";
   import t from "$display/translate";
   import Api from "$logic/api";
+  import { getInitials } from "$lib";
   import { context } from "$logic/context.svelte";
   import { createAuthFlow } from "$display/auth.svelte";
   import ButtonsSignIn from "$display/comps/button/ButtonsSignIn.svelte";
@@ -9,10 +10,10 @@
   import { onMount, untrack } from "svelte";
   import { backHandler, modalStack } from "$logic/navigation";
   import { on } from "svelte/events";
-  import CloseButton from "$display/comps/modal/CloseButton.svelte";
   import Modal from "$display/comps/modal/Modal.svelte";
   import ModalHeader from "$display/comps/modal/ModalHeader.svelte";
-  import ModalEditListInfo from "./ModalEditListInfo.svelte";
+  import ListForm from "./ListForm.svelte";
+  import ListBadge from "./ListBadge.svelte";
   import ModalSendInvite from "$display/comps/modal/ModalSendInvite.svelte";
   import ButtonLeaveList from "./ButtonLeaveList.svelte";
   import ButtonDeleteList from "./ButtonDeleteList.svelte";
@@ -28,6 +29,8 @@
    * @prop {boolean} [is_shared=false] - Whether the list has its own scope yet.
    * @prop {boolean} [completable=false]
    * @prop {string | null} [target_date=null]
+   * @prop {string | null} [icon=null]
+   * @prop {string | null} [color=null]
    * @prop {number} [task_count=0] - Open tasks in the list.
    * @prop {() => *} [onclose]
    */
@@ -42,13 +45,14 @@
     is_shared = false,
     completable = false,
     target_date = null,
+    icon = null,
+    color = null,
     task_count = 0,
     onclose,
   } = $props();
 
   const SEARCH_THRESHOLD = 6;
 
-  let edit_open = $state(false);
   let invite_open = $state(false);
   let is_loading = $state(false);
   let search = $state("");
@@ -69,6 +73,12 @@
   const auth = createAuthFlow();
   const my_member = $derived(members.find((m) => m.is_me) ?? null);
   const is_admin = $derived(is_owner || my_member?.role === "admin");
+  const my_name = $derived(context.user?.name || context.user?.email_address);
+  const member_initials = $derived(initialsByMember());
+  const open_tasks_label = $derived(openTasksLabel());
+  const members_label = $derived(membersLabel());
+  const is_private = $derived(members.length < 2);
+  const no_members_label = $derived(is_shared ? t("no_members_yet") : t("just_you"));
   const member_uids = $derived(new Set(members.map((m) => m.firebase_uid)));
   const available_contacts = $derived(all_contacts.filter((c) => c.firebase_uid && !member_uids.has(c.firebase_uid)));
   const filtered_contacts = $derived.by(() => {
@@ -170,9 +180,36 @@
     });
   }
 
+  function openTasksLabel() {
+    if (task_count === 1) {
+      return t("one_open_task");
+    }
+
+    return t("open_tasks_count", { count: task_count });
+  }
+
+  function membersLabel() {
+    if (members.length > 1) {
+      return t("members_count", { count: members.length });
+    }
+
+    return t("just_you");
+  }
+
+  function initialsByMember() {
+    const initials = new Map();
+    for (const member of members) {
+      const label = member.is_me ? my_name : memberLabel(member);
+      initials.set(member.id, getInitials(label, 1));
+    }
+
+    return initials;
+  }
+
   /** @param {import("$logic/api/lists").ListMember} member */
   function memberLabel(member) {
     if (member.is_me) return t("you");
+
     return member.contact?.name || member.contact?.email_address || t("unknown_member");
   }
 
@@ -195,14 +232,76 @@
     });
   }
 
-  /**
-   * @param {{ name: string, description: string, completable: boolean, target_date: string | null }} values
-   */
-  async function handleEditSave(values) {
-    const result = await Api.lists.save({ id, ...values });
-    if (result.ok) await invalidate("lists:page");
+  // The list's fields, edited in place. Only (re)initialised when the page opens: a sync must not wipe what is typed.
+  let local_name = $state("");
+  let local_description = $state("");
+  let local_completable = $state(false);
+  /** @type {string | null} */
+  let local_target_date = $state(null);
+  /** @type {string | null} */
+  let local_icon = $state(null);
+  /** @type {string | null} */
+  let local_color = $state(null);
+  let error_message = $state("");
+  let name_invalid = $state(false);
+  let is_saving = $state(false);
 
-    return result;
+  $effect(() => {
+    if (!open) return;
+
+    untrack(() => {
+      local_name = name;
+      local_description = description;
+      local_completable = completable;
+      local_target_date = target_date;
+      local_icon = icon;
+      local_color = color;
+      clearError();
+    });
+  });
+
+  const is_dirty = $derived(
+    local_name.trim() !== name ||
+      local_description.trim() !== (description ?? "") ||
+      local_completable !== completable ||
+      local_target_date !== target_date ||
+      local_icon !== icon ||
+      local_color !== color,
+  );
+
+  function clearError() {
+    error_message = "";
+    name_invalid = false;
+  }
+
+  async function save() {
+    if (!id || is_saving || !is_dirty) return;
+    clearError();
+
+    if (!local_name.trim()) {
+      name_invalid = true;
+      error_message = t("enter_list_name");
+      return;
+    }
+
+    is_saving = true;
+    try {
+      const result = await Api.lists.save({
+        id,
+        name: local_name,
+        description: local_description,
+        completable: local_completable,
+        target_date: local_completable ? local_target_date : null,
+        icon: local_icon,
+        color: local_color,
+      });
+      if (!result.ok) return (error_message = result.error ?? t("something_went_wrong"));
+
+      await invalidate("lists:page");
+      handleClose();
+    } finally {
+      is_saving = false;
+    }
   }
 
   // The list id is what the public API expects as `list_id`.
@@ -276,59 +375,78 @@
     style="top: max(0px, env(safe-area-inset-top)); bottom: calc(env(safe-area-inset-bottom) - 1px); left: max(0px, env(safe-area-inset-left)); right: max(0px, env(safe-area-inset-right));"
   >
     <div class="relative flex flex-col h-full w-full">
-      <CloseButton class="absolute top-2 right-2" onclose={handleClose} />
+      <header class="flex items-center gap-1 px-1 py-1 border-b border-default shrink-0">
+        <button
+          type="button"
+          class="w-11 h-11 flex items-center justify-center rounded-full"
+          aria-label={t("back")}
+          onclick={handleClose}
+        >
+          <Icon name="arrow-left" size={22} />
+        </button>
+        <h1 id="edit-list-title" class="flex-1 text-lg font-bold truncate">{t("list_settings")}</h1>
+      </header>
 
       <!-- Scrollable content -->
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <div class="space-y-2 px-10">
-          <h1 id="edit-list-title" class="text-center text-3xl font-semibold wrap-break-word">{name}</h1>
-
-          {#if description}
-            <p class="text-center text-muted wrap-break-word">{description}</p>
+        <div class="flex flex-col items-center gap-2 pt-1 text-center">
+          <ListBadge
+            icon={is_admin ? local_icon : icon}
+            color={is_admin ? local_color : color}
+            name={is_admin ? local_name : name}
+            size="xl"
+          />
+          {#if !is_admin}
+            <p class="text-2xl font-bold wrap-break-word">{name}</p>
+            {#if description}
+              <p class="text-muted wrap-break-word">{description}</p>
+            {/if}
           {/if}
-
-          {#if is_admin}
-            <button
-              type="button"
-              class="mx-auto flex items-center gap-1 text-sm text-primary"
-              onclick={() => (edit_open = true)}
-            >
-              <Icon name="edit" size={16} />
-              <span>{t("edit_list")}</span>
-            </button>
-          {/if}
-
-          {#if id}
-            <button
-              type="button"
-              onclick={copyListId}
-              class="mx-auto block text-xs text-muted underline active:opacity-70"
-            >
-              {t("copy_list_id")}
-            </button>
+          <p class="text-sm text-muted">{open_tasks_label} · {members_label}</p>
+          {#if is_private && !is_loading}
+            <p class="flex items-center gap-1 rounded-full bg-card px-3 py-1 text-sm font-semibold">
+              <Icon name="lock" size={14} />{t("list_private")}
+            </p>
           {/if}
         </div>
 
-        <hr class="border-default" />
+        {#if is_admin}
+          <ListForm
+            bind:name={local_name}
+            bind:description={local_description}
+            bind:completable={local_completable}
+            bind:target_date={local_target_date}
+            bind:icon={local_icon}
+            bind:color={local_color}
+            error={error_message}
+            {name_invalid}
+            preview={false}
+            group_class="bg-page rounded-2xl p-3.5"
+            onedit={clearError}
+          />
+        {/if}
 
         <!-- Current members -->
+        <section id="list-members" class="bg-page rounded-2xl p-3.5 space-y-4">
         <div>
-          <p class="font-semibold mb-2">{t("list_members")}</p>
+          <h2 class="text-sm font-semibold text-muted mb-2">{t("list_members")}</h2>
 
           <ul class="space-y-1">
             {#each members as member (member.id)}
               {@const contact = member.contact}
               <li class="flex items-center gap-3 rounded-xl bg-card px-3 py-2 min-h-14">
-                {@render avatar(memberLabel(member), 36)}
-                <span class="grow flex items-center gap-1 truncate">
-                  {#if member.role === "admin"}
-                    <Icon name="crown" size={12} />
+                {@render avatar(member_initials.get(member.id), 36)}
+                <span class="grow min-w-0 flex flex-col">
+                  <span class="flex items-center gap-1 min-w-0">
+                    {#if member.role === "admin"}
+                      <Icon name="crown" size={12} class="shrink-0" />
+                    {/if}
+                    <span class="truncate">{memberLabel(member)}</span>
+                  </span>
+                  {#if contact?.name && contact.email_address}
+                    <span class="text-xs text-muted truncate">{contact.email_address}</span>
                   {/if}
-                  <span class="truncate">{memberLabel(member)}</span>
                 </span>
-                {#if contact?.name && contact.email_address}
-                  <span class="text-xs text-muted truncate">{contact.email_address}</span>
-                {/if}
 
                 {#if canRemove(member)}
                   <button
@@ -348,11 +466,16 @@
                 {#if is_loading}
                   <Icon name="loading" size={20} class="animate-spin" />
                 {:else}
-                  {is_shared ? t("no_members_yet") : t("just_you")}
+                  {no_members_label}
                 {/if}
               </li>
             {/each}
           </ul>
+          {#if is_private && !is_loading}
+            <p class="mt-2 flex items-start gap-2 text-sm text-muted">
+              <Icon name="lock" size={14} class="mt-0.5 shrink-0" />{t("list_private_hint")}
+            </p>
+          {/if}
         </div>
 
         <!-- Add contacts (admin only). Sharing needs an account. -->
@@ -365,7 +488,7 @@
           </div>
         {:else if is_admin}
           <div>
-            <p class="font-semibold mb-2">{t("add_member")}</p>
+            <h2 class="text-sm font-semibold text-muted mb-2">{t("add_member")}</h2>
 
             {#if !available_contacts.length}
               <p class="text-sm text-muted mb-2">{t("no_contacts_to_add")}</p>
@@ -376,7 +499,7 @@
                   bind:value={search}
                   placeholder={t("search_contacts")}
                   aria-label={t("search_contacts")}
-                  class="bg-card border border-default p-2 mb-2 w-full rounded-lg placeholder:text-muted outline-none focus:ring-1 ring-primary"
+                  class="field px-3 h-11 mb-2 w-full"
                 />
               {/if}
 
@@ -392,7 +515,7 @@
                       disabled={pending.has(contact.id)}
                       onclick={() => requestAddMember(contact)}
                     >
-                      {@render avatar(label, 40)}
+                      {@render avatar(getInitials(label, 1), 40)}
                       <span class="grow min-w-0 flex flex-col">
                         <span class="font-semibold truncate">{label}</span>
                         {#if contact.name && contact.email_address}
@@ -434,20 +557,40 @@
             {/if}
           </div>
         {/if}
+        </section>
+
+        <div class="flex flex-col items-start gap-1 px-1">
+          {#if is_owner && id}
+            <ButtonDeleteList list_id={id} {task_count} {is_shared} ondelete={leavePage} />
+          {:else if my_member}
+            <ButtonLeaveList member_id={my_member.id} onleave={leavePage} />
+          {/if}
+          {#if id}
+            <button type="button" onclick={copyListId} class="min-h-9 text-xs text-muted underline active:opacity-70">
+              {t("copy_list_id")}
+            </button>
+          {/if}
+        </div>
       </div>
 
-      <!-- Bottom bar -->
-      <div class="flex items-center px-4 py-3 border-t border-default shrink-0">
-        {#if is_owner && id}
-          <ButtonDeleteList list_id={id} {task_count} {is_shared} ondelete={leavePage} />
-        {:else if my_member}
-          <ButtonLeaveList member_id={my_member.id} onleave={leavePage} />
-        {/if}
-      </div>
+      {#if is_admin}
+        <div class="flex gap-2.5 px-4 py-3 border-t border-default shrink-0">
+          <button type="button" class="flex-1 h-12 rounded-xl bg-card font-semibold" onclick={handleClose}>
+            {t("cancel")}
+          </button>
+          <button
+            type="button"
+            class="flex-2 h-12 rounded-xl bg-primary text-alt font-semibold disabled:opacity-50"
+            disabled={!is_dirty || is_saving}
+            onclick={save}
+          >
+            {t("save")}
+          </button>
+        </div>
+      {/if}
     </div>
   </div>
 
-  <ModalEditListInfo bind:open={edit_open} {name} {description} {completable} {target_date} onsubmit={handleEditSave} />
   <ModalSendInvite bind:open={invite_open} />
 
   <Modal is_open={!!contact_to_share} close_on_outside_click={false} onclose={() => (contact_to_share = null)}>
@@ -482,12 +625,12 @@
   </Modal>
 {/if}
 
-{#snippet avatar(/** @type {string} */ label, /** @type {number} */ size)}
+{#snippet avatar(/** @type {string | undefined} */ initials, /** @type {number} */ size)}
   <span
     class="shrink-0 rounded-full bg-surface text-muted font-semibold uppercase flex items-center justify-center"
     style="width: {size}px; height: {size}px;"
     aria-hidden="true"
   >
-    {label.trim().charAt(0) || "?"}
+    {initials}
   </span>
 {/snippet}

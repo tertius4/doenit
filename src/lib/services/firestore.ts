@@ -47,6 +47,7 @@ const EPOCH = new Date(0).toISOString();
  */
 function sinceQuery(ref: CollectionReference, since: string | undefined, ...full_fetch: QueryConstraint[]) {
   if (!since) return query(ref, ...full_fetch);
+
   return query(ref, where("synced_at", ">", Timestamp.fromDate(new Date(since))), orderBy("synced_at", "asc"));
 }
 
@@ -182,6 +183,7 @@ class Firestore {
     const ref = doc(db, "users", user_id, "meta", "memberships");
     const snap = await getDoc(ref);
     if (!snap.exists()) return [];
+
     return membershipScopes(user_id, snap.data());
   }
 
@@ -293,6 +295,7 @@ class Firestore {
       ref,
       (snap) => {
         if (!snap.exists() && snap.metadata.fromCache) return;
+
         callback((snap.data()?.names as Record<string, string | null>) ?? {});
       },
       (error) => console.warn("[Firestore] contact names listener failed:", error),
@@ -439,6 +442,7 @@ class Firestore {
     const q = query(collection(db, "user_profiles"), where("email_address", "in", candidates), limit(5));
     const snap = await getDocs(q);
     if (snap.empty) return null;
+
     const d = snap.docs[0];
     return { uid: d.id, email_address: d.data().email_address ?? email, name: d.data().name ?? "" };
   }
@@ -488,6 +492,7 @@ class Firestore {
     const snap = await getDoc(doc(this.getDb(), "user_profiles", uid));
     const data = snap.data();
     if (!data?.email_address) return null;
+
     return { uid, email_address: data.email_address, name: data.name ?? "" };
   }
 }

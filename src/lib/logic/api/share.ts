@@ -10,7 +10,10 @@ export const APP_URL = "https://tertius4.github.io/doenit";
 export const text = apiLogger(shareTextHandler);
 export const copy = apiLogger(copyHandler);
 
-/** Opens the share sheet, or copies to the clipboard where sharing is not supported. Dismissing the sheet is not an error. */
+/**
+ * Opens the share sheet, or copies to the clipboard where sharing is not supported.
+ * Dismissing the sheet is not an error.
+ */
 async function shareTextHandler(message: string, url: string = APP_URL): AsyncResult {
   try {
     const can_share = await Share.canShare();
