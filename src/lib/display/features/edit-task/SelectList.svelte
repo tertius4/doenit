@@ -56,7 +56,7 @@
     <button
       type="button"
       id="list"
-      class="text-left bg-card h-12 p-2 w-full border border-default rounded-lg appearance-none outline-none focus:ring ring-primary pr-12 flex items-center gap-2"
+      class="text-left bg-card h-12 p-2 w-full border border-default rounded-lg appearance-none outline-none transition-colors focus:border-primary pr-12 flex items-center gap-2"
       onclick={() => (is_open = true)}
     >
       <ListBadge

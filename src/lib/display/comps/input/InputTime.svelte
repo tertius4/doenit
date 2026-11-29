@@ -65,7 +65,7 @@
     onblur={() => (is_focused = false)}
     class={[
       {
-        "bg-card p-2 w-full h-12 rounded-lg placeholder:text-muted border border-default outline-none focus:ring-1 ring-primary": true,
+        "field px-3 w-full h-12": true,
       },
       rest.class ?? "",
     ]}

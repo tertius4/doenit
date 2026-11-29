@@ -6,6 +6,7 @@
   import toast from "$display/toast/toast.svelte";
   import Icon from "../Icon.svelte";
   import { onMount } from "svelte";
+  import { getInitials } from "$lib";
 
   /** @typedef {import("$display/translate").TranslationKey} TranslationKey */
   /**
@@ -60,7 +61,7 @@
       <span
         class="h-18 w-18 rounded-full bg-primary text-alt text-3xl font-bold flex items-center justify-center uppercase"
       >
-        {display_name.trim().charAt(0)}
+        {getInitials(display_name, 1)}
       </span>
       <ModalHeader>{t("wants_to_share_tasks", { name: display_name })}</ModalHeader>
       <p class="text-sm text-muted">{t("connect_by_code_body")}</p>

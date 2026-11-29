@@ -244,9 +244,10 @@ export function capitalize(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-export function getInitials(str: string, maxLength = 2): string {
+/** The first letter of up to `maxLength` words, upper case; "?" when there is no text. */
+export function getInitials(str?: string | null, maxLength = 2): string {
   if (typeof str !== "string" || !str.trim().length) {
-    return "";
+    return "?";
   }
 
   const words = str.trim().split(/\s+/);

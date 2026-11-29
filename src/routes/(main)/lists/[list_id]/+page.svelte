@@ -107,7 +107,7 @@
       {#if can_add}
         <button
           type="button"
-          class="rounded-lg bg-card px-12 py-6 flex justify-center items-center gap-2 text-sm font-medium outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          class="rounded-lg bg-card px-12 py-6 flex justify-center items-center gap-2 text-sm font-medium"
           onclick={() => goto(create_url)}
         >
           <Icon name="plus" />

@@ -2,6 +2,7 @@
   import Icon from "$display/comps/Icon.svelte";
   import t from "$display/translate";
   import Api from "$logic/api";
+  import { getInitials } from "$lib";
   import { context } from "$logic/context.svelte";
   import { createAuthFlow } from "$display/auth.svelte";
   import ButtonsSignIn from "$display/comps/button/ButtonsSignIn.svelte";
@@ -72,6 +73,8 @@
   const auth = createAuthFlow();
   const my_member = $derived(members.find((m) => m.is_me) ?? null);
   const is_admin = $derived(is_owner || my_member?.role === "admin");
+  const my_name = $derived(context.user?.name || context.user?.email_address);
+  const member_initials = $derived(new Map(members.map((m) => [m.id, getInitials(m.is_me ? my_name : memberLabel(m), 1)])));
   const member_uids = $derived(new Set(members.map((m) => m.firebase_uid)));
   const available_contacts = $derived(all_contacts.filter((c) => c.firebase_uid && !member_uids.has(c.firebase_uid)));
   const filtered_contacts = $derived.by(() => {
@@ -400,7 +403,7 @@
             {#each members as member (member.id)}
               {@const contact = member.contact}
               <li class="flex items-center gap-3 rounded-xl bg-card px-3 py-2 min-h-14">
-                {@render avatar(memberLabel(member), 36)}
+                {@render avatar(member_initials.get(member.id), 36)}
                 <span class="grow min-w-0 flex flex-col">
                   <span class="flex items-center gap-1 min-w-0">
                     {#if member.role === "admin"}
@@ -475,7 +478,7 @@
                       disabled={pending.has(contact.id)}
                       onclick={() => requestAddMember(contact)}
                     >
-                      {@render avatar(label, 40)}
+                      {@render avatar(getInitials(label, 1), 40)}
                       <span class="grow min-w-0 flex flex-col">
                         <span class="font-semibold truncate">{label}</span>
                         {#if contact.name && contact.email_address}
@@ -585,12 +588,12 @@
   </Modal>
 {/if}
 
-{#snippet avatar(/** @type {string} */ label, /** @type {number} */ size)}
+{#snippet avatar(/** @type {string | undefined} */ initials, /** @type {number} */ size)}
   <span
     class="shrink-0 rounded-full bg-surface text-muted font-semibold uppercase flex items-center justify-center"
     style="width: {size}px; height: {size}px;"
     aria-hidden="true"
   >
-    {label.trim().charAt(0) || "?"}
+    {initials}
   </span>
 {/snippet}

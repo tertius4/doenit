@@ -2,6 +2,7 @@
   import { fly, slide } from "svelte/transition";
   import Icon from "$display/comps/Icon.svelte";
   import t from "$display/translate";
+  import { getInitials } from "$lib";
 
   /**
    * @typedef {Object} Props
@@ -46,7 +47,7 @@
       >
         {#if name}
           <span class="text-sm font-semibold text-muted uppercase">
-            {name.trim().charAt(0)}
+            {getInitials(name, 1)}
           </span>
         {:else}
           <Icon name="user" size={24} />

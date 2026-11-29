@@ -8,6 +8,7 @@
   import t from "$display/translate";
   import toast from "$display/toast/toast.svelte";
   import { context } from "$logic/context.svelte";
+  import { getInitials } from "$lib";
   import { invalidate } from "$app/navigation";
   import { onMount } from "svelte";
 
@@ -30,6 +31,9 @@
     list.owner_id === (context.user?.id ?? "device") || members.some((m) => m.is_me && m.is_admin),
   );
   let is_busy = $state(false);
+
+  const my_name = $derived(context.user?.name || context.user?.email_address);
+  const avatars = $derived(members.slice(0, 3).map((m) => getInitials(m.is_me ? my_name : m.name, 1)));
 
   // svelte-ignore state_referenced_locally
   onMount(View.lists.getOne(list.id, lists));
@@ -57,14 +61,14 @@
       <span class="flex-1 min-w-0 text-xl font-bold leading-tight truncate">{list.name}</span>
       {#if members.length > 1}
         <span class="flex shrink-0" aria-hidden="true">
-          {#each members.slice(0, 3) as member, i (i)}
+          {#each avatars as initial, i (i)}
             <span
               class={[
                 "w-6 h-6 rounded-full bg-card border-2 border-(--color-bg-1) text-xs flex items-center justify-center uppercase",
                 i > 0 && "-ml-2",
               ]}
             >
-              {member.name.trim().charAt(0) || "?"}
+              {initial}
             </span>
           {/each}
         </span>
