@@ -26,6 +26,15 @@
   const type = $derived(page.data.is_task_page ? "submit" : "button");
   const form = $derived(page.data.is_task_page ? "form" : null);
   const onclick = $derived(page.data.is_task_page ? null : () => goto(page.data.is_home ? "/create" : "/"));
+  const aria_label = $derived(ariaLabel());
+
+  function ariaLabel() {
+    if (page.data.is_task_page) {
+      return "Submit form";
+    }
+
+    return page.data.is_home ? "Create new item" : "Go to home";
+  }
 </script>
 
 {#if icon_name}
@@ -41,7 +50,7 @@
       rest.class || "",
     ]}
     {onclick}
-    aria-label={page.data.is_task_page ? "Submit form" : page.data.is_home ? "Create new item" : "Go to home"}
+    aria-label={aria_label}
   >
     {#if navigating.to}
       <Icon name="loading" class={{ "animate-spin text-2xl": true, "text-white": !!page.data.is_home }} />

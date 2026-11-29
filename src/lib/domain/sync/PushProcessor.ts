@@ -40,7 +40,10 @@ export class PushProcessor {
         const collection = DB.getCollection(item.table_name);
         if (!collection) throw new Error(`Collection ${item.table_name} not found`);
         const doc_result = await collection.findById(item.entity_id);
-        if (!doc_result.ok) throw new Error(`Document ${item.entity_id} not found in collection ${item.table_name}`);
+        if (!doc_result.ok) {
+          throw new Error(`Document ${item.entity_id} not found in collection ${item.table_name}`);
+        }
+
         const doc = doc_result.value;
 
         if (item.op === "delete" && !doc) {

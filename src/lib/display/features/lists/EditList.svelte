@@ -74,7 +74,10 @@
   const my_member = $derived(members.find((m) => m.is_me) ?? null);
   const is_admin = $derived(is_owner || my_member?.role === "admin");
   const my_name = $derived(context.user?.name || context.user?.email_address);
-  const member_initials = $derived(new Map(members.map((m) => [m.id, getInitials(m.is_me ? my_name : memberLabel(m), 1)])));
+  const member_initials = $derived(initialsByMember());
+  const open_tasks_label = $derived(openTasksLabel());
+  const members_label = $derived(membersLabel());
+  const no_members_label = $derived(is_shared ? t("no_members_yet") : t("just_you"));
   const member_uids = $derived(new Set(members.map((m) => m.firebase_uid)));
   const available_contacts = $derived(all_contacts.filter((c) => c.firebase_uid && !member_uids.has(c.firebase_uid)));
   const filtered_contacts = $derived.by(() => {
@@ -176,9 +179,36 @@
     });
   }
 
+  function openTasksLabel() {
+    if (task_count === 1) {
+      return t("one_open_task");
+    }
+
+    return t("open_tasks_count", { count: task_count });
+  }
+
+  function membersLabel() {
+    if (members.length > 1) {
+      return t("members_count", { count: members.length });
+    }
+
+    return t("just_you");
+  }
+
+  function initialsByMember() {
+    const initials = new Map();
+    for (const member of members) {
+      const label = member.is_me ? my_name : memberLabel(member);
+      initials.set(member.id, getInitials(label, 1));
+    }
+
+    return initials;
+  }
+
   /** @param {import("$logic/api/lists").ListMember} member */
   function memberLabel(member) {
     if (member.is_me) return t("you");
+
     return member.contact?.name || member.contact?.email_address || t("unknown_member");
   }
 
@@ -371,11 +401,7 @@
               <p class="text-muted wrap-break-word">{description}</p>
             {/if}
           {/if}
-          <p class="text-sm text-muted">
-            {task_count === 1 ? t("one_open_task") : t("open_tasks_count", { count: task_count })} · {members.length > 1
-              ? t("members_count", { count: members.length })
-              : t("just_you")}
-          </p>
+          <p class="text-sm text-muted">{open_tasks_label} · {members_label}</p>
         </div>
 
         {#if is_admin}
@@ -434,7 +460,7 @@
                 {#if is_loading}
                   <Icon name="loading" size={20} class="animate-spin" />
                 {:else}
-                  {is_shared ? t("no_members_yet") : t("just_you")}
+                  {no_members_label}
                 {/if}
               </li>
             {/each}

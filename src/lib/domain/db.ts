@@ -62,6 +62,7 @@ class DBClass {
   /** Reopens connections the WebView closed while the app was in the background. */
   async reopen() {
     if (!this.is_initialized) return;
+
     await reopenClosed();
   }
 

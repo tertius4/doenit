@@ -1,6 +1,7 @@
 /**
- * Who owns personal tasks and private lists on this device. `owner_id` is the local user id ("device" while signed out),
- * which differs per device, so it is set here locally and never synced as a change (it is not merged per field).
+ * Who owns personal tasks and private lists on this device.
+ * `owner_id` is the local user id ("device" while signed out), which differs per device,
+ * so it is set here locally and never synced as a change (it is not merged per field).
  */
 
 import DB from "$domain/db";

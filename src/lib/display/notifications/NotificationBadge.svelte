@@ -14,6 +14,8 @@
   let unsubscribe = () => {};
   let subscribed_user_id = "";
 
+  const count_label = $derived(count > 9 ? "9+" : String(count));
+
   $effect(() => {
     const user_id = context.user?.firebase_uid ?? "";
     if (user_id === subscribed_user_id) return;
@@ -39,6 +41,6 @@
       rest.class || "",
     ]}
   >
-    {count > 9 ? "9+" : count}
+    {count_label}
   </span>
 {/if}

@@ -37,7 +37,10 @@ class ScopeManager {
     return firestore.subscribeInvites(firebase_uid, callback);
   }
 
-  /** Attaches a real-time listener on the current user's notification inbox. Returns a no-op unsubscribe when signed out. */
+  /**
+   * Attaches a real-time listener on the current user's notification inbox.
+   * Returns a no-op unsubscribe when signed out.
+   */
   async watchUserNotifications(callback: () => void): Promise<() => void> {
     const session_result = await DB.session.get();
     const user_id = session_result.ok ? session_result.value.user_id : null;
@@ -50,7 +53,10 @@ class ScopeManager {
     return firestore.subscribeNotifications(firebase_uid, callback);
   }
 
-  /** Attaches a real-time listener on the current user's API task inbox. Returns a no-op unsubscribe when signed out. */
+  /**
+   * Attaches a real-time listener on the current user's API task inbox.
+   * Returns a no-op unsubscribe when signed out.
+   */
   async watchUserInboxTasks(callback: (tasks: AL.InboxTask[]) => void): Promise<() => void> {
     const session_result = await DB.session.get();
     const user_id = session_result.ok ? session_result.value.user_id : null;

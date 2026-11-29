@@ -13,7 +13,7 @@
    * @property {boolean} [is_open=true]
    * @property {boolean} [close_on_outside_click=true]
    * @property {function(Event=): void} [onclose]
-   * @property {function(Event=): void} [onsubmit] - If provided, the modal will render a form and call this function on submit.
+   * @property {function(Event=): void} [onsubmit] - If provided, the modal renders a form and calls this on submit.
    * @property {import("svelte").Snippet} [children]
    */
 

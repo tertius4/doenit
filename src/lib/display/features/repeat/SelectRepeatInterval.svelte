@@ -24,6 +24,7 @@
     if (is_other) return t("every") + ` ${number} ` + (REVERSE_INTERVAL_MAP[interval] || "");
     return interval_options[interval];
   });
+  const other_title = $derived(label || ` ${t("every")}…`);
   let is_dialog_open = $state(false);
   let is_other_dialog_open = $state(false);
 
@@ -48,6 +49,15 @@
     monthly: t("months"),
     yearly: t("years"),
   });
+
+  /** @param {string} option */
+  function otherSuffix(option) {
+    if (option !== "other" || !is_other) {
+      return "";
+    }
+
+    return `(${label})`.toLowerCase();
+  }
 
   function clearRepeat() {
     interval = "";
@@ -130,13 +140,13 @@
       }}
     >
       {interval_options[option]}
-      {option === "other" && is_other ? `(${label})`?.toLowerCase() : ""}
+      {otherSuffix(option)}
     </button>
   {/each}
 </Modal>
 
 <Modal bind:is_open={is_other_dialog_open} class="space-y-4" close_button={false} close_on_outside_click={false}>
-  <ModalHeader>{t("repeat")} {label ? `${label}` : ` ${t("every")}…`}</ModalHeader>
+  <ModalHeader>{t("repeat")} {other_title}</ModalHeader>
 
   <div class="grid grid-cols-2 gap-4">
     <!-- Number slider -->

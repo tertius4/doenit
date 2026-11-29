@@ -66,7 +66,8 @@
   });
 
   async function handleBackButton() {
-    if (!(await backHandler.handle())) navHistory.back("/");
+    const is_handled = await backHandler.handle();
+    if (!is_handled) navHistory.back("/");
   }
 </script>
 

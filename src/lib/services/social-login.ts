@@ -101,7 +101,9 @@ class SocialLoginService {
         options: { scopes: ["email", "name"], nonce: await sha256Hex(raw_nonce) },
       });
 
-      if (!result.idToken) return { ok: false, error: "Apple sign-in did not return an identity token" };
+      if (!result.idToken) {
+        return { ok: false, error: "Apple sign-in did not return an identity token" };
+      }
 
       const given = result.profile?.givenName ?? "";
       const family = result.profile?.familyName ?? "";

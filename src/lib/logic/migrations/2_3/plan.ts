@@ -50,7 +50,13 @@ export type TaskPlan = {
  */
 export function planLists(groups: LegacyGroup[], categories: LegacyCategory[]): ListPlan[] {
   const live_groups = groups.filter((group) => group.id && !group.soft_deleted);
-  const group_scopes = new Set(live_groups.map((group) => group.scope_id).filter(Boolean));
+  const group_scopes = new Set<string>();
+  for (const group of live_groups) {
+    if (group.scope_id) {
+      group_scopes.add(group.scope_id);
+    }
+  }
+
   const plans: ListPlan[] = live_groups.map((group) => ({
     id: group.id,
     name: group.name?.trim() || "?",

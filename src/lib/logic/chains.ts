@@ -18,6 +18,7 @@ export function successorsOf<T extends Link>(tasks: T[], id: string): T[] {
 /** True when `task_id` waiting on `after_id` would close a circle (or wait on itself). */
 export function wouldCycle(tasks: Link[], task_id: string, after_id: string | null): boolean {
   if (!after_id) return false;
+
   const by_id = new Map(tasks.map((task) => [task.id, task]));
   const seen = new Set<string>();
   for (let id: string | null | undefined = after_id; id; id = by_id.get(id)?.after_task_id) {
@@ -46,12 +47,18 @@ export function insertAfter(tasks: Link[], task_id: string, after_id: string | n
   if (current === after_id) return [];
 
   const changes = new Map<string, string | null>();
-  for (const change of detach(tasks, task_id)) changes.set(change.id, change.after_task_id);
+  for (const change of detach(tasks, task_id)) {
+    changes.set(change.id, change.after_task_id);
+  }
   const apply = () =>
     tasks.map((task) => (changes.has(task.id) ? { ...task, after_task_id: changes.get(task.id) } : task));
 
   if (after_id) {
-    for (const next of successorsOf(apply(), after_id)) if (next.id !== task_id) changes.set(next.id, task_id);
+    for (const next of successorsOf(apply(), after_id)) {
+      if (next.id !== task_id) {
+        changes.set(next.id, task_id);
+      }
+    }
   }
   changes.set(task_id, after_id);
 
@@ -111,8 +118,11 @@ export function chainOf(tasks: Link[], id: string): string[] {
   const order: string[] = [];
   const visit = (current: string) => {
     if (order.includes(current)) return;
+
     order.push(current);
-    for (const next of successorsOf(tasks, current)) visit(next.id);
+    for (const next of successorsOf(tasks, current)) {
+      visit(next.id);
+    }
   };
   visit(headOf(tasks, id));
   return order;
@@ -125,12 +135,21 @@ export function orderChains<T extends Link>(tasks: T[]): T[] {
   const done = new Set<string>();
   const emit = (task: T) => {
     if (done.has(task.id)) return;
+
     done.add(task.id);
     ordered.push(task);
-    for (const next of tasks) if (next.after_task_id === task.id) emit(next);
+    for (const next of tasks) {
+      if (next.after_task_id === task.id) {
+        emit(next);
+      }
+    }
   };
 
-  for (const task of tasks) if (!task.after_task_id || !present.has(task.after_task_id)) emit(task);
+  for (const task of tasks) {
+    if (!task.after_task_id || !present.has(task.after_task_id)) {
+      emit(task);
+    }
+  }
   for (const task of tasks) emit(task); // Only a circle is left: keep it as it was.
   return ordered;
 }
@@ -138,6 +157,7 @@ export function orderChains<T extends Link>(tasks: T[]): T[] {
 /** Whole days from one date to another ("YYYY-MM-DD", a time may follow and is ignored). */
 export function daysBetween(from: string | null | undefined, to: string | null | undefined): number {
   if (!from || !to) return 0;
+
   const day = (value: string) => {
     const [year, month, date] = value.slice(0, 10).split("-").map(Number);
     return Date.UTC(year, month - 1, date);
@@ -149,6 +169,7 @@ export function daysBetween(from: string | null | undefined, to: string | null |
 export function shiftDate(value: string | null | undefined, days: number): string | null {
   if (!value) return null;
   if (!days) return value;
+
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day + days));
   const pad = (n: number) => String(n).padStart(2, "0");

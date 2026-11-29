@@ -24,7 +24,11 @@ function myFirebaseUid(): string | null {
 /** Returns the current user's local DB id, used for local DB operations. */
 /** An invite is only trusted when it is addressed to or sent by me and its relationship id matches its parties. */
 function isValidFor(invite: DB.ContactInvite, my_uid: string): boolean {
-  if (invite.from_firebase_uid !== my_uid && invite.to_firebase_uid !== my_uid) return false;
+  const is_mine = invite.from_firebase_uid === my_uid || invite.to_firebase_uid === my_uid;
+  if (!is_mine) {
+    return false;
+  }
+
   if (invite.from_firebase_uid === invite.to_firebase_uid) return false;
 
   return invite.relationship_id === relationshipId(invite.from_firebase_uid, invite.to_firebase_uid);
@@ -48,7 +52,10 @@ export const InviteService = {
     const my_uid = myFirebaseUid();
     const my_local_id = myLocalId();
     const my_email = context.user?.email_address;
-    if (!my_uid || !my_local_id || !my_email) return { ok: false, error: "invite_error_not_authenticated" };
+    if (!my_uid || !my_local_id || !my_email) {
+      return { ok: false, error: "invite_error_not_authenticated" };
+    }
+
     if (target.uid === my_uid) return { ok: false, error: "invite_error_self" };
 
     const relationship_id = relationshipId(my_uid, target.uid);
@@ -133,7 +140,9 @@ export const InviteService = {
     const stale = contacts.value.filter((contact) => !relationship_ids.has(contact.relationship_id));
     if (stale.length) await DB.contact.removeMany(stale.map((contact) => contact.id));
 
-    for (const invite of accepted) await this._process(invite);
+    for (const invite of accepted) {
+      await this._process(invite);
+    }
   },
 
   /**
@@ -142,14 +151,19 @@ export const InviteService = {
    */
   async _acceptIfEmailInvited(invite: DB.ContactInvite, my_uid: string): Promise<void> {
     if (invite.status !== "pending" || invite.to_firebase_uid !== my_uid) return;
-    if (!(await firestore.hasEmailInvite(invite.from_email, my_uid))) return;
+    const is_email_invited = await firestore.hasEmailInvite(invite.from_email, my_uid);
+    if (!is_email_invited) return;
 
     const result = await this.accept(invite.id);
-    if (!result.ok) return console.warn("[InviteService] auto-accept failed:", result.error);
+    if (!result.ok) {
+      return console.warn("[InviteService] auto-accept failed:", result.error);
+    }
 
     await firestore.deleteEmailInvite(invite.from_email, my_uid);
     const notified = await NotificationService.createInviteAccepted(result.value);
-    if (!notified.ok) console.warn("[InviteService] failed to create notification:", notified.error);
+    if (!notified.ok) {
+      console.warn("[InviteService] failed to create notification:", notified.error);
+    }
   },
 
   /**
@@ -158,13 +172,18 @@ export const InviteService = {
    */
   async _acceptIfInvitedByCode(invite: DB.ContactInvite, via_code: string, my_uid: string): Promise<void> {
     if (invite.status !== "pending" || invite.to_firebase_uid !== my_uid) return;
-    if ((await firestore.fetchInviteCodeOwner(via_code)) !== my_uid) return;
+    const code_owner = await firestore.fetchInviteCodeOwner(via_code);
+    if (code_owner !== my_uid) return;
 
     const result = await this.accept(invite.id);
-    if (!result.ok) return console.warn("[InviteService] auto-accept by code failed:", result.error);
+    if (!result.ok) {
+      return console.warn("[InviteService] auto-accept by code failed:", result.error);
+    }
 
     const notified = await NotificationService.createInviteAccepted(result.value);
-    if (!notified.ok) console.warn("[InviteService] failed to create notification:", notified.error);
+    if (!notified.ok) {
+      console.warn("[InviteService] failed to create notification:", notified.error);
+    }
   },
 
   /** My invite code, made the first time it is asked for. */
@@ -216,7 +235,10 @@ export const InviteService = {
     return { ok: true, value: profile };
   },
 
-  /** Sends an invite to the owner of an invite code. Their device accepts it on its own (see _acceptIfInvitedByCode). */
+  /**
+   * Sends an invite to the owner of an invite code.
+   * Their device accepts it on its own (see _acceptIfInvitedByCode).
+   */
   async sendByCode(input: string): AsyncResult<DB.ContactInvite> {
     const code = normalizeCode(input);
     if (!code) return { ok: false, error: "invite_error_code_invalid" };
@@ -250,7 +272,9 @@ export const InviteService = {
       const result = await this.sendTo({ uid: sender.uid, email_address: sender.from_email });
       if (result.ok) {
         const notified = await NotificationService.createInviteReceived(result.value);
-        if (!notified.ok) console.warn("[InviteService] failed to create notification:", notified.error);
+        if (!notified.ok) {
+          console.warn("[InviteService] failed to create notification:", notified.error);
+        }
       } else if (result.error === "invite_error_exists") {
         // Already connected or invited some other way.
         await firestore.deleteEmailInvite(my_email, sender.uid);
@@ -300,7 +324,10 @@ export const InviteService = {
     return true;
   },
 
-  /** Saves the name the sender wants for the invitee. Local only; applied to the contact once the invite is accepted. */
+  /**
+   * Saves the name the sender wants for the invitee.
+   * Local only; applied to the contact once the invite is accepted.
+   */
   async setContactName(invite_id: string, name: string): AsyncResult {
     const result = await DB.contact_invite.findById(invite_id);
     if (!result.ok || !result.value) return { ok: false, error: "Invite not found" };
@@ -314,14 +341,18 @@ export const InviteService = {
   async accept(invite_id: string): AsyncResult<DB.ContactInvite> {
     const my_uid = myFirebaseUid();
     const my_local_id = myLocalId();
-    if (!my_uid || !my_local_id) return { ok: false, error: "invite_error_not_authenticated" };
+    if (!my_uid || !my_local_id) {
+      return { ok: false, error: "invite_error_not_authenticated" };
+    }
 
     const result = await DB.contact_invite.findById(invite_id);
     if (!result.ok || !result.value) return { ok: false, error: "Invite not found" };
 
     const invite = result.value;
     if (invite.to_firebase_uid !== my_uid) return { ok: false, error: "Not your invite" };
-    if (invite.status !== "pending") return { ok: false, error: "Invite is no longer pending" };
+    if (invite.status !== "pending") {
+      return { ok: false, error: "Invite is no longer pending" };
+    }
 
     const now = new Date().toISOString();
     const updated: DB.ContactInvite = {
@@ -346,7 +377,9 @@ export const InviteService = {
 
     const invite = result.value;
     if (invite.to_firebase_uid !== my_uid) return { ok: false, error: "Not your invite" };
-    if (invite.status !== "pending") return { ok: false, error: "Invite is no longer pending" };
+    if (invite.status !== "pending") {
+      return { ok: false, error: "Invite is no longer pending" };
+    }
 
     const now = new Date().toISOString();
     const updated: DB.ContactInvite = { ...invite, status: "rejected", responded_at: now, updated_at: now };
@@ -368,8 +401,13 @@ export const InviteService = {
     if (!result.ok || !result.value) return { ok: false, error: "Invite not found" };
 
     const invite = result.value;
-    if (invite.from_firebase_uid !== my_uid) return { ok: false, error: "Not your invite to cancel" };
-    if (invite.status !== "pending") return { ok: false, error: "Invite is no longer pending" };
+    if (invite.from_firebase_uid !== my_uid) {
+      return { ok: false, error: "Not your invite to cancel" };
+    }
+
+    if (invite.status !== "pending") {
+      return { ok: false, error: "Invite is no longer pending" };
+    }
 
     const now = new Date().toISOString();
     const updated: DB.ContactInvite = { ...invite, status: "cancelled", updated_at: now };
@@ -379,7 +417,10 @@ export const InviteService = {
     return { ok: true };
   },
 
-  /** Creates the local contact for an accepted invite. Serialised per relationship so concurrent callers can't duplicate it. */
+  /**
+   * Creates the local contact for an accepted invite.
+   * Serialised per relationship so concurrent callers can't duplicate it.
+   */
   async _process(invite: DB.ContactInvite): Promise<void> {
     if (invite.status !== "accepted") return;
 
@@ -387,7 +428,9 @@ export const InviteService = {
     const current = previous
       .then(() => createContact(invite))
       .finally(() => {
-        if (processing.get(invite.relationship_id) === current) processing.delete(invite.relationship_id);
+        if (processing.get(invite.relationship_id) === current) {
+          processing.delete(invite.relationship_id);
+        }
       });
     processing.set(invite.relationship_id, current);
 

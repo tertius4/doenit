@@ -22,7 +22,8 @@ export const member: RxJsonSchema<DB.Member> = {
     owner_id: { type: "string" },
     scope_id: { type: ["string", "null"] },
 
-    firebase_uid: { type: "string" }, // firebase_uid of the user. Can only add contacts who are "accepted" contacts -> thus have a firebase_uid.
+    // firebase_uid of the user. Can only add contacts who are "accepted" contacts -> thus have a firebase_uid.
+    firebase_uid: { type: "string" },
 
     role: { type: "string", enum: ["admin", "member"] },
   },

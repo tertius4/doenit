@@ -34,6 +34,8 @@
 
   const my_name = $derived(context.user?.name || context.user?.email_address);
   const avatars = $derived(members.slice(0, 3).map((m) => getInitials(m.is_me ? my_name : m.name, 1)));
+  const toggle_icon = $derived(live?.completed_at ? "restore" : "check");
+  const toggle_label = $derived(live?.completed_at ? t("reopen") : t("complete"));
 
   // svelte-ignore state_referenced_locally
   onMount(View.lists.getOne(list.id, lists));
@@ -101,8 +103,8 @@
             live.completed_at ? "bg-card" : "bg-primary text-alt",
           ]}
         >
-          <Icon name={live.completed_at ? "restore" : "check"} size={16} />
-          {live.completed_at ? t("reopen") : t("complete")}
+          <Icon name={toggle_icon} size={16} />
+          {toggle_label}
         </button>
       {/if}
     </div>

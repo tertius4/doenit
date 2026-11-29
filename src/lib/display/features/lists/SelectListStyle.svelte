@@ -18,6 +18,15 @@
 
   const tint = $derived(colorVar(color));
   const options = [null, ...LIST_ICONS];
+
+  /** @param {string | null} option */
+  function optionLabel(option) {
+    if (!option) {
+      return t("list_no_icon");
+    }
+
+    return t(/** @type {import("$display/translate").TranslationKey} */ (`list_icon_${option}`));
+  }
 </script>
 
 <fieldset>
@@ -26,11 +35,12 @@
   <div class="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5" style="--list: {tint}">
     {#each options as option (option ?? "none")}
       {@const selected = option === icon}
+      {@const option_label = optionLabel(option)}
       <button
         type="button"
         aria-pressed={selected}
-        aria-label={option ? t(`list_icon_${option}`) : t("list_no_icon")}
-        title={option ? t(`list_icon_${option}`) : t("list_no_icon")}
+        aria-label={option_label}
+        title={option_label}
         onclick={() => (icon = option)}
         class={[
           "relative h-11 rounded-xl flex items-center justify-center border-2 transition-colors ",

@@ -26,7 +26,17 @@
   /** The name of the list the task leaves when it becomes a project, for the warning. */
   let list_name = $state("");
 
+  const leaves_list_text = $derived(leavesListText());
+  const same_members_text = $derived(task.scope_id ? t("convert_same_members") : "");
   const redirect_to = $derived(page.url.searchParams.get("redirect") || "/");
+
+  function leavesListText() {
+    if (list_name) {
+      return t("convert_leaves_list", { list: list_name });
+    }
+
+    return t("convert_leaves_list_unnamed");
+  }
 
   /**
    * @param {DB.Task | Domain.Task} task
@@ -136,8 +146,8 @@
   <p>{t("convert_to_project_body", { count: task.checklist?.length ?? 0 })}</p>
   {#if task.list_id}
     <p class="text-warning">
-      {list_name ? t("convert_leaves_list", { list: list_name }) : t("convert_leaves_list_unnamed")}
-      {task.scope_id ? t("convert_same_members") : ""}
+      {leaves_list_text}
+      {same_members_text}
     </p>
   {/if}
   <button

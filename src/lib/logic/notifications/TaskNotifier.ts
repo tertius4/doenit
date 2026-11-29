@@ -17,16 +17,22 @@ export const TaskNotifier = {
   async assigned(task: DB.Task, previous_assignee?: string | null): Promise<void> {
     try {
       const assignee = task.assigned_firebase_uid;
-      if (!assignee || assignee === previous_assignee || assignee === context.user?.firebase_uid) return;
+      const is_unchanged = assignee === previous_assignee || assignee === context.user?.firebase_uid;
+      if (!assignee || is_unchanged) return;
 
       const result = await NotificationService.createTaskAssigned(assignee, task);
-      if (!result.ok) console.warn("[notifications] failed to notify task assignment:", result.error);
+      if (!result.ok) {
+        console.warn("[notifications] failed to notify task assignment:", result.error);
+      }
     } catch (error) {
       console.warn("[notifications] failed to notify task assignment:", error);
     }
   },
 
-  /** Call when a task goes from open to completed. Notifies the other members of the task's shared list (whose id is its scope). */
+  /**
+   * Call when a task goes from open to completed.
+   * Notifies the other members of the task's shared list (whose id is its scope).
+   */
   async completed(task: DB.Task): Promise<void> {
     try {
       if (!task.scope_id) return;
@@ -45,7 +51,9 @@ export const TaskNotifier = {
         ),
       );
       const failed = results.find((result) => !result.ok);
-      if (failed && !failed.ok) console.warn("[notifications] failed to notify task completion:", failed.error);
+      if (failed && !failed.ok) {
+        console.warn("[notifications] failed to notify task completion:", failed.error);
+      }
     } catch (error) {
       console.warn("[notifications] failed to notify task completion:", error);
     }

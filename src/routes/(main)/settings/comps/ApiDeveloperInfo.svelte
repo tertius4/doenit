@@ -14,9 +14,18 @@
   /** @type {Props} */
   const { new_key = "", onopendocs } = $props();
 
-  const example = $derived(
-    `curl -X POST ${API_URL} \\\n  -H "Authorization: Bearer ${new_key || "dk_..."}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"name": "${t("api_example_task")}"}'`,
-  );
+  const example = $derived(exampleCommand());
+
+  function exampleCommand() {
+    const lines = [
+      `curl -X POST ${API_URL}`,
+      `  -H "Authorization: Bearer ${new_key || "dk_..."}"`,
+      `  -H "Content-Type: application/json"`,
+      `  -d '{"name": "${t("api_example_task")}"}'`,
+    ];
+
+    return lines.join(" \\\n");
+  }
 
   async function copy() {
     const result = await Api.clipboard.copy(example);

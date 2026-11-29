@@ -99,6 +99,7 @@ export const INBOX_ID = "inbox";
 /** The icon for a list: a folder for a project, people for a shared list, else the plain list icon. */
 export function listIcon(list: { completable?: boolean; scope_id?: string | null }): string {
   if (list.completable) return "folder";
+
   return list.scope_id ? "users" : "categories";
 }
 
@@ -210,6 +211,7 @@ function getNextDateValue(
   repeat_specific_days: number[] = [],
 ): string | null {
   if (!value) return null;
+
   const calcNextDay = REPEAT_INTERVALS[interval];
   if (!calcNextDay) return value;
 
@@ -280,6 +282,7 @@ export function getGroup(task: DB.Task): number {
 
   const today = DateUtil.startOfDay(new Date());
   if (!today) return 9;
+
   const tomorrow = DateUtil.add(today, { days: 1 });
   const dayAfterTomorrow = DateUtil.add(today, { days: 2 });
   const in_three_days = DateUtil.add(today, { days: 3 });
@@ -288,7 +291,9 @@ export function getGroup(task: DB.Task): number {
   const weekAfterNext = DateUtil.add(nextWeek, { days: 7 });
   const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
   const monthAfterNext = new Date(today.getFullYear(), today.getMonth() + 2, 1);
-  if (!tomorrow || !dayAfterTomorrow || !in_three_days || !nextWeek || !weekAfterNext) return 9;
+  if (!tomorrow || !dayAfterTomorrow || !in_three_days || !nextWeek || !weekAfterNext) {
+    return 9;
+  }
 
   if (dueDate < today) return 0; // past
   if (dueDate < tomorrow) return 1; // today

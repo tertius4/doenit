@@ -27,6 +27,7 @@
   function applyPendingTransform() {
     rafId = null;
     if (!drawerEl) return;
+
     drawerEl.style.transform = `translate3d(0, ${Math.max(0, pendingTranslate)}px, 0)`;
   }
 
@@ -35,6 +36,7 @@
    */
   function handleTouchStart(e) {
     if (!e.touches || e.touches.length !== 1) return;
+
     startY = e.touches[0].clientY;
     isDragging = true;
     pendingTranslate = 0;

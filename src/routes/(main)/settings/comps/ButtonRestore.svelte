@@ -15,6 +15,10 @@
   /** @type {Props & Record<string, any>} */
   let { is_loading = false, onclick, ...rest } = $props();
 
+  const icon_name = $derived(is_loading ? "loading" : "restore");
+  const icon_class = $derived(is_loading ? "text-3xl mx-1 my-auto animate-spin" : "text-3xl mx-1 my-auto");
+  const label = $derived(is_loading ? t("restore_in_progress") : t("restore_from_backup"));
+
   async function pickFile() {
     try {
       // Native picker: the WebView cannot reliably read files chosen with <input type="file"> on Android.
@@ -54,9 +58,6 @@
   disabled={is_loading}
   onclick={pickFile}
 >
-  <Icon
-    name={is_loading ? "loading" : "restore"}
-    class={is_loading ? "text-3xl mx-1 my-auto animate-spin" : "text-3xl mx-1 my-auto"}
-  />
-  <p class="font-medium">{is_loading ? t("restore_in_progress") : t("restore_from_backup")}</p>
+  <Icon name={icon_name} class={icon_class} />
+  <p class="font-medium">{label}</p>
 </button>

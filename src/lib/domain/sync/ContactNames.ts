@@ -39,6 +39,7 @@ export const ContactNames = {
   /** Saves a rename to the cloud while personal sync is on. */
   async save(relationship_id: string, name: string | null): Promise<void> {
     if (!watched_uid) return;
+
     await firestore.saveContactNames(watched_uid, { [relationship_id]: name });
   },
 

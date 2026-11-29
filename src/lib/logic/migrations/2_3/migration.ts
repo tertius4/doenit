@@ -24,7 +24,9 @@ export async function runListMigration(): Promise<void> {
   ];
 
   const lists = planLists(groups, categories);
-  for (const list of lists) await createList(list);
+  for (const list of lists) {
+    await createList(list);
+  }
 
   const tasks_result = await DB.task.findMany({ selector: { soft_deleted: { $ne: true } } });
   if (!tasks_result.ok) throw new Error(tasks_result.error);
@@ -123,7 +125,15 @@ async function legacyDatabaseNames(collection: string): Promise<string[]> {
   const list = (indexedDB as any).databases;
   if (typeof list === "function") {
     const dbs: { name?: string }[] = await list.call(indexedDB);
-    return dbs.map((db) => db.name ?? "").filter((name) => pattern.test(name));
+    const names: string[] = [];
+    for (const db of dbs) {
+      const name = db.name ?? "";
+      if (pattern.test(name)) {
+        names.push(name);
+      }
+    }
+
+    return names;
   }
 
   // Without indexedDB.databases() (older WebViews), try the schema versions the collections ever had.
@@ -134,7 +144,10 @@ async function readLegacyDocs(collection: string): Promise<any[]> {
   const docs = new Map<string, any>();
   for (const name of await legacyDatabaseNames(collection)) {
     for (const doc of await readDocs(name)) {
-      if (doc?.id && doc._deleted !== true && doc._deleted !== "1" && !docs.has(doc.id)) docs.set(doc.id, doc);
+      const is_deleted = doc?._deleted === true || doc?._deleted === "1";
+      if (doc?.id && !is_deleted && !docs.has(doc.id)) {
+        docs.set(doc.id, doc);
+      }
     }
   }
   return [...docs.values()];

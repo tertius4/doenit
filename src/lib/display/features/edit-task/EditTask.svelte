@@ -35,6 +35,7 @@
 
   // A saved task ticks its items off straight away; a new one only when it is created.
   const task_id = $derived(/** @type {string | undefined} */ (/** @type {any} */ (task).id));
+  const toggle_item = $derived(toggleItemHandler());
 
   // A chain stays in one list: choosing another list takes the task out of its chain.
   // svelte-ignore state_referenced_locally
@@ -77,6 +78,15 @@
     is_loading = false;
   }
 
+  function toggleItemHandler() {
+    const id = task_id;
+    if (!id) {
+      return undefined;
+    }
+
+    return (/** @type {string} */ item_id) => Api.task.toggleItem(id, item_id);
+  }
+
   /**
    * @param {string} value
    */
@@ -110,10 +120,7 @@
     <DescriptionEditor bind:value={task.description} onclose={() => (is_editing_description = false)} />
   {/if}
 
-  <Checklist
-    bind:items={task.checklist}
-    ontoggle={task_id ? (/** @type {string} */ item_id) => Api.task.toggleItem(task_id, item_id) : undefined}
-  />
+  <Checklist bind:items={task.checklist} ontoggle={toggle_item} />
 
   <SelectList bind:list_id={task.list_id} bind:scope_id />
 

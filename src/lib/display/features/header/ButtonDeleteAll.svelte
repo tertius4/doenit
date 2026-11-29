@@ -11,9 +11,19 @@
 
   let is_deleting = $state(false);
 
+  const confirmation = $derived(confirmationText());
+
   onNavigate(() => {
     selected_tasks.clear();
   });
+
+  function confirmationText() {
+    if (selected_tasks.size > 1) {
+      return t("delete_confirmation_multiple");
+    }
+
+    return t("delete_confirmation_single");
+  }
 
   async function deleteAll() {
     const result = await Api.task.deleteAll({
@@ -51,9 +61,7 @@
 
 <Modal bind:is_open={is_deleting} onclose={() => (is_deleting = false)} class="*:space-y-4" onsubmit={deleteAll}>
   <ModalHeader>{t("delete")}</ModalHeader>
-  <p>
-    {selected_tasks.size > 1 ? t("delete_confirmation_multiple") : t("delete_confirmation_single")}
-  </p>
+  <p>{confirmation}</p>
 
   <button class="bg-error flex gap-1 items-center text-alt ml-auto px-4 py-2 rounded-md">
     <Icon name="trash" size={28} />
