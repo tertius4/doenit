@@ -1,5 +1,5 @@
 /**
- * True when `version` (e.g. "2.0.8") is older than `minimum`, part by part.
+ * True when `version` (e.g. "2.1.0") is older than `minimum`, part by part.
  * An unreadable version counts as not older.
  */
 export function isOlderVersion(version: string, minimum: string): boolean {
