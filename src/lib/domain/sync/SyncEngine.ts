@@ -2,6 +2,7 @@ import firestore from "$services/firestore";
 import versionGate from "$services/version-gate.svelte";
 import { PullProcessor } from "./PullProcessor";
 import { PushProcessor } from "./PushProcessor";
+import syncStatus from "./sync-status.svelte";
 
 class SyncEngine {
   private running = false;
@@ -45,17 +46,21 @@ class SyncEngine {
 
     this.running = true;
     try {
-      const is_outdated = await versionGate.isOutdated();
-      if (is_outdated) return;
-
-      do {
-        this.dirty = false;
-        await PushProcessor.run();
-        await PullProcessor.run();
-      } while (this.dirty);
+      await syncStatus.track(() => this.run());
     } finally {
       this.running = false;
     }
+  }
+
+  private async run() {
+    const is_outdated = await versionGate.isOutdated();
+    if (is_outdated) return;
+
+    do {
+      this.dirty = false;
+      await PushProcessor.run();
+      await PullProcessor.run();
+    } while (this.dirty);
   }
 }
 

@@ -11,6 +11,7 @@
   import t from "$display/translate";
   import { page } from "$app/state";
   import ButtonBack from "./ButtonBack.svelte";
+  import SyncBar from "./SyncBar.svelte";
 
   const search_text = getContext("search_text");
 
@@ -112,6 +113,8 @@
         <ButtonMore />
       {/if}
     </div>
+
+    <SyncBar />
   </div>
 
   {#if show_searchbar}

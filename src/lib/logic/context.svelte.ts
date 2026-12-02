@@ -11,6 +11,7 @@ import { Subscription, distinctUntilChanged, map } from "rxjs";
 import Api from "$logic/api";
 import { applyLanguage } from "$display/language.svelte";
 import syncEngine from "$domain/sync/SyncEngine";
+import syncStatus from "$domain/sync/sync-status.svelte";
 import firestore from "$services/firestore";
 import { wait } from "$lib";
 
@@ -215,7 +216,11 @@ function notificationSettings(settings: DB.Settings | null) {
  * Pulls remote state (memberships, invites, notifications) and flushes the sync queue.
  * Never throws - every step logs its own failure.
  */
-async function syncRemote(user_id: string | null, firebase_uid: string | null, reconcile: boolean) {
+function syncRemote(user_id: string | null, firebase_uid: string | null, reconcile: boolean) {
+  return syncStatus.track(() => runRemoteSync(user_id, firebase_uid, reconcile));
+}
+
+async function runRemoteSync(user_id: string | null, firebase_uid: string | null, reconcile: boolean) {
   if (user_id && firebase_uid) {
     try {
       const scopes = reconcile ? await MembershipService.reconcileScopes(firebase_uid) : undefined;
