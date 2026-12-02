@@ -17,6 +17,7 @@
   import ModalSendInvite from "$display/comps/modal/ModalSendInvite.svelte";
   import ButtonLeaveList from "./ButtonLeaveList.svelte";
   import ButtonDeleteList from "./ButtonDeleteList.svelte";
+  import ContactPicker from "./ContactPicker.svelte";
   import { goto, invalidate } from "$app/navigation";
 
   /**
@@ -51,11 +52,8 @@
     onclose,
   } = $props();
 
-  const SEARCH_THRESHOLD = 6;
-
   let invite_open = $state(false);
   let is_loading = $state(false);
-  let search = $state("");
 
   /** @type {import("$logic/api/lists").ListMember[]} */
   let members = $state([]);
@@ -81,12 +79,7 @@
   const no_members_label = $derived(is_shared ? t("no_members_yet") : t("just_you"));
   const member_uids = $derived(new Set(members.map((m) => m.firebase_uid)));
   const available_contacts = $derived(all_contacts.filter((c) => c.firebase_uid && !member_uids.has(c.firebase_uid)));
-  const filtered_contacts = $derived.by(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return available_contacts;
-
-    return available_contacts.filter((c) => `${c.name ?? ""} ${c.email_address ?? ""}`.toLowerCase().includes(query));
-  });
+  const member_groups = $derived(splitMembers());
 
   let load_id = 0;
 
@@ -127,7 +120,6 @@
       load_id++; // Drop responses that are still in flight.
       members = [];
       all_contacts = [];
-      search = "";
       is_loading = false;
     };
   });
@@ -211,6 +203,45 @@
     if (member.is_me) return t("you");
 
     return member.contact?.name || member.contact?.email_address || t("unknown_member");
+  }
+
+  /** Active members first, then the inactive ones: those only see their own tasks of this list on their home page. */
+  function splitMembers() {
+    /** @type {import("$logic/api/lists").ListMember[]} */
+    const active = [];
+    /** @type {import("$logic/api/lists").ListMember[]} */
+    const inactive = [];
+    for (const member of members) {
+      if (member.inactive) {
+        inactive.push(member);
+      } else {
+        active.push(member);
+      }
+    }
+
+    return { active, inactive };
+  }
+
+  /** @param {import("$logic/api/lists").ListMember} member */
+  function canToggleActive(member) {
+    return member.is_me && !is_private;
+  }
+
+  /** @param {import("$logic/api/lists").ListMember} member */
+  function toggleActiveLabel(member) {
+    if (member.inactive) return t("make_active");
+
+    return t("make_inactive");
+  }
+
+  /** @param {import("$logic/api/lists").ListMember} member */
+  function toggleActive(member) {
+    return once(member.id, async () => {
+      const result = await Api.lists.setInactive(member.id, !member.inactive);
+      if (!result.ok) return toast.error(result.error);
+
+      members = members.map((m) => (m.id === member.id ? { ...m, inactive: !member.inactive } : m));
+    });
   }
 
   /** @param {import("$logic/api/lists").ListMember} member */
@@ -388,7 +419,7 @@
       </header>
 
       <!-- Scrollable content -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
         <div class="flex flex-col items-center gap-2 pt-1 text-center">
           <ListBadge
             icon={is_admin ? local_icon : icon}
@@ -431,46 +462,40 @@
         <div>
           <h2 class="text-sm font-semibold text-muted mb-2">{t("list_members")}</h2>
 
-          <ul class="space-y-1">
-            {#each members as member (member.id)}
-              {@const contact = member.contact}
-              <li class="flex items-center gap-3 rounded-xl bg-card px-3 py-2 min-h-14">
-                {@render avatar(member_initials.get(member.id), 36)}
-                <span class="grow min-w-0 flex flex-col">
-                  <span class="flex items-center gap-1 min-w-0">
-                    {#if member.role === "admin"}
-                      <Icon name="crown" size={12} class="shrink-0" />
-                    {/if}
-                    <span class="truncate">{memberLabel(member)}</span>
-                  </span>
-                  {#if contact?.name && contact.email_address}
-                    <span class="text-xs text-muted truncate">{contact.email_address}</span>
+          {#if is_private}
+            <ul class="space-y-1">
+              {#each members as member (member.id)}
+                {@render memberRow(member)}
+              {:else}
+                <li class="text-sm text-muted">
+                  {#if is_loading}
+                    <Icon name="loading" size={20} class="animate-spin" />
+                  {:else}
+                    {no_members_label}
                   {/if}
-                </span>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <h3 class="text-xs font-semibold text-muted mb-1">{t("active_members")}</h3>
+            <ul class="space-y-1">
+              {#each member_groups.active as member (member.id)}
+                {@render memberRow(member)}
+              {/each}
+            </ul>
 
-                {#if canRemove(member)}
-                  <button
-                    type="button"
-                    title={t("remove_from_list")}
-                    aria-label={t("remove_from_list")}
-                    class="text-error shrink-0 disabled:opacity-50"
-                    disabled={pending.has(member.id)}
-                    onclick={() => (member_to_remove = member)}
-                  >
-                    <Icon name="trash" size={18} />
-                  </button>
-                {/if}
-              </li>
-            {:else}
-              <li class="text-sm text-muted">
-                {#if is_loading}
-                  <Icon name="loading" size={20} class="animate-spin" />
-                {:else}
-                  {no_members_label}
-                {/if}
-              </li>
-            {/each}
-          </ul>
+            {#if member_groups.inactive.length}
+              <h3 class="flex items-center gap-1 text-xs font-semibold text-muted mt-3">
+                <Icon name="moon" size={12} />{t("inactive_members")}
+              </h3>
+              <p class="text-xs text-muted mb-1">{t("inactive_members_hint")}</p>
+              <ul class="space-y-1">
+                {#each member_groups.inactive as member (member.id)}
+                  {@render memberRow(member)}
+                {/each}
+              </ul>
+            {/if}
+          {/if}
           {#if is_private && !is_loading}
             <p class="mt-2 flex items-start gap-2 text-sm text-muted">
               <Icon name="lock" size={14} class="mt-0.5 shrink-0" />{t("list_private_hint")}
@@ -493,49 +518,7 @@
             {#if !available_contacts.length}
               <p class="text-sm text-muted mb-2">{t("no_contacts_to_add")}</p>
             {:else}
-              {#if available_contacts.length >= SEARCH_THRESHOLD}
-                <input
-                  type="search"
-                  bind:value={search}
-                  placeholder={t("search_contacts")}
-                  aria-label={t("search_contacts")}
-                  class="field px-3 h-11 mb-2 w-full"
-                />
-              {/if}
-
-              <ul class="space-y-2 mb-2">
-                {#each filtered_contacts as contact (contact.id)}
-                  {@const label = contact.name || contact.email_address || ""}
-                  <li>
-                    <!-- The whole card adds the contact; the pill only shows what a tap does. -->
-                    <button
-                      type="button"
-                      aria-label={t("add_member_named", { name: label })}
-                      class="w-full flex items-center gap-3 min-h-16 px-3 py-2 rounded-xl bg-card border border-default text-left active:scale-[0.98] disabled:opacity-60"
-                      disabled={pending.has(contact.id)}
-                      onclick={() => requestAddMember(contact)}
-                    >
-                      {@render avatar(getInitials(label, 1), 40)}
-                      <span class="grow min-w-0 flex flex-col">
-                        <span class="font-semibold truncate">{label}</span>
-                        {#if contact.name && contact.email_address}
-                          <span class="text-sm text-muted truncate">{contact.email_address}</span>
-                        {/if}
-                      </span>
-                      <span
-                        class="shrink-0 flex items-center gap-1 h-8 px-3 rounded-full bg-primary text-alt text-sm font-semibold"
-                      >
-                        {#if pending.has(contact.id)}
-                          <Icon name="loading" size={14} class="animate-spin" />
-                        {:else}
-                          <Icon name="plus" size={14} />
-                        {/if}
-                        {t("add")}
-                      </span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
+              <ContactPicker contacts={available_contacts} {pending} onpick={requestAddMember} />
             {/if}
 
             {#if !is_loading}
@@ -559,7 +542,8 @@
         {/if}
         </section>
 
-        <div class="flex flex-col items-start gap-1 px-1">
+        <!-- Pushed to the bottom of the screen while the content is short. -->
+        <div class="mt-auto flex flex-col items-start gap-1 px-1">
           {#if is_owner && id}
             <ButtonDeleteList list_id={id} {task_count} {is_shared} ondelete={leavePage} />
           {:else if my_member}
@@ -624,6 +608,61 @@
     </footer>
   </Modal>
 {/if}
+
+{#snippet memberRow(/** @type {import("$logic/api/lists").ListMember} */ member)}
+  {@const contact = member.contact}
+  <li class="flex items-center gap-3 rounded-xl bg-card px-3 py-2 min-h-14">
+    <span class="relative shrink-0">
+      {@render avatar(member_initials.get(member.id), 36)}
+      <!-- The same moon as on an inactive list's card. -->
+      {#if member.inactive}
+        <span
+          class="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-card text-muted flex items-center justify-center"
+        >
+          <Icon name="moon" size={11} />
+        </span>
+      {/if}
+    </span>
+    <span class="grow min-w-0 flex flex-col">
+      <span class="flex items-center gap-1 min-w-0">
+        {#if member.role === "admin"}
+          <Icon name="crown" size={12} class="shrink-0" />
+        {/if}
+        <span class="truncate">{memberLabel(member)}</span>
+      </span>
+      {#if contact?.name && contact.email_address}
+        <span class="text-xs text-muted truncate">{contact.email_address}</span>
+      {/if}
+    </span>
+
+    {#if canToggleActive(member)}
+      <button
+        type="button"
+        class="shrink-0 flex items-center gap-1 h-8 px-3 rounded-full bg-surface text-sm font-semibold disabled:opacity-50"
+        disabled={pending.has(member.id)}
+        onclick={() => toggleActive(member)}
+      >
+        {#if !member.inactive}
+          <Icon name="moon" size={14} />
+        {/if}
+        {toggleActiveLabel(member)}
+      </button>
+    {/if}
+
+    {#if canRemove(member)}
+      <button
+        type="button"
+        title={t("remove_from_list")}
+        aria-label={t("remove_from_list")}
+        class="text-error shrink-0 disabled:opacity-50"
+        disabled={pending.has(member.id)}
+        onclick={() => (member_to_remove = member)}
+      >
+        <Icon name="trash" size={18} />
+      </button>
+    {/if}
+  </li>
+{/snippet}
 
 {#snippet avatar(/** @type {string | undefined} */ initials, /** @type {number} */ size)}
   <span

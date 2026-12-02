@@ -5,9 +5,12 @@
   import t from "$display/translate";
   import Modal from "./Modal.svelte";
   import Api from "$logic/api";
+  import ContactPicker from "$display/features/lists/ContactPicker.svelte";
+  import toast from "$display/toast/toast.svelte";
 
   /**
-   * Creates a new private list. Editing and sharing a list happens on its settings page (EditList).
+   * Creates a new list. Contacts picked here are added as members right away, which shares the list; more sharing
+   * and editing happens on its settings page (EditList).
    *
    * @typedef {Object} Props
    * @prop {boolean} [open=false] - Whether the modal is open.
@@ -30,6 +33,41 @@
   let error_message = $state("");
   let name_invalid = $state(false);
   let is_loading = $state(false);
+  /** @type {DB.Contact[]} Only linked contacts: they can be members. */
+  let contacts = $state([]);
+  /** @type {Set<string>} Ids of the contacts to add as members once the list exists. */
+  let selected = $state(new Set());
+
+  $effect(() => {
+    if (open) loadContacts();
+  });
+
+  async function loadContacts() {
+    const result = await Api.lists.getContacts();
+    if (result.ok) contacts = result.value;
+  }
+
+  /** @param {DB.Contact} contact */
+  function toggleContact(contact) {
+    const next = new Set(selected);
+    if (next.has(contact.id)) {
+      next.delete(contact.id);
+    } else {
+      next.add(contact.id);
+    }
+    selected = next;
+  }
+
+  /**
+   * Adds the picked contacts to the new list. A failure is only reported: the list itself exists.
+   * @param {string} list_id
+   */
+  async function addMembers(list_id) {
+    for (const contact_id of selected) {
+      const result = await Api.lists.addMember(list_id, contact_id);
+      if (!result.ok) toast.error(result.error);
+    }
+  }
 
   function reset() {
     name = "";
@@ -40,6 +78,7 @@
     color = null;
     error_message = "";
     name_invalid = false;
+    selected = new Set();
   }
 
   function clearError() {
@@ -64,6 +103,7 @@
       const result = await Api.lists.save({ name, description, completable, target_date, icon, color });
       if (!result.ok) return (error_message = result.error);
 
+      await addMembers(result.value.id);
       reset();
       open = false;
       if (onsubmit) await onsubmit(result.value.id);
@@ -93,6 +133,13 @@
     {name_invalid}
     onedit={clearError}
   />
+
+  {#if contacts.length}
+    <section>
+      <h2 class="text-sm font-semibold text-muted mb-2">{t("list_members")}</h2>
+      <ContactPicker {contacts} {selected} onpick={toggleContact} />
+    </section>
+  {/if}
 
   <button
     class="bg-primary flex gap-1 items-center text-alt px-4 py-2 rounded-md ml-auto disabled:opacity-50"

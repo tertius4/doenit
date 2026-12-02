@@ -117,6 +117,20 @@ export function filterTasks(
 }
 
 /**
+ * Whether a task belongs on my home page: assigned to me, or for anyone in a list where I am an active member.
+ * @param inactive_lists ids of the shared lists where I marked myself inactive
+ */
+export function isForMe(
+  task: Pick<DB.Task, "assigned_firebase_uid" | "list_id">,
+  my_uid: string | null,
+  inactive_lists: Set<string>,
+): boolean {
+  if (task.assigned_firebase_uid) return task.assigned_firebase_uid === my_uid;
+
+  return !task.list_id || !inactive_lists.has(task.list_id);
+}
+
+/**
  * Whether a task is applicable to do right now.
  * A task with a start date is applicable once that day has arrived, whatever its due date.
  * A task with only a due date is applicable from 2 days before it is due (overdue included).

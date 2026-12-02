@@ -14,6 +14,7 @@ export const save = apiLogger(saveListHandler);
 export const remove = apiLogger(deleteListHandler);
 export const addMember = apiLogger(addMemberHandler);
 export const removeMember = apiLogger(removeMemberHandler);
+export const setInactive = apiLogger(setInactiveHandler);
 export const getMembers = apiLogger(getMembersHandler);
 export const getContacts = apiLogger(getContactsHandler);
 export const getById = apiLogger(getByIdHandler);
@@ -269,6 +270,20 @@ async function removeMemberHandler(member_id: string): AsyncResult {
     const error = err instanceof Error ? err.message : JSON.stringify(err);
     return { ok: false, error };
   }
+}
+
+/**
+ * Marks my own membership inactive (or active again). An inactive member only sees the tasks assigned to them on their
+ * home page, not the list's tasks for anyone. Only the member self may change it.
+ */
+async function setInactiveHandler(member_id: string, inactive: boolean): AsyncResult<DB.Member> {
+  const member = await DB.member.findById(member_id);
+  if (!member.ok) return member;
+  if (!member.value || member.value.firebase_uid !== context.user?.firebase_uid) {
+    return { ok: false, error: t("something_went_wrong") };
+  }
+
+  return DB.member.update(member_id, { inactive });
 }
 
 export type ListMember = DB.Member & {

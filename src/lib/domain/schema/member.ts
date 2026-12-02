@@ -4,7 +4,7 @@ export const member: RxJsonSchema<DB.Member> = {
   primaryKey: "id",
   required: [],
   type: "object",
-  version: 0,
+  version: 1,
   title: "member",
   description: "Join table linking groups and contacts",
   properties: {
@@ -26,5 +26,8 @@ export const member: RxJsonSchema<DB.Member> = {
     firebase_uid: { type: "string" },
 
     role: { type: "string", enum: ["admin", "member"] },
+
+    // Only the member self sets it: their home page then skips the list's tasks for anyone.
+    inactive: { type: "boolean" },
   },
 };

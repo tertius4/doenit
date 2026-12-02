@@ -1,4 +1,4 @@
-import { apiLogger } from "$lib";
+import { apiLogger, isForMe } from "$lib";
 import { isWaiting } from "$logic/chains";
 import { visibleSelector } from "$domain/sync/scopes";
 import { NotificationService } from "$logic/notifications/NotificationService";
@@ -135,8 +135,11 @@ async function rebuildSchedule() {
     // A task waiting on another open task (anyone's) doesn't remind yet.
     const all_open = await DB.task.findMany({ selector: { archived: { $ne: true }, soft_deleted: { $ne: true } } });
     const open_ids = new Set(all_open.ok ? all_open.value.map((task) => task.id) : []);
+    const my_uid = context.user?.firebase_uid ?? null;
+    const inactive_lists = await inactiveListIds(my_uid);
     const open_tasks = tasks.value.filter(
       (task) =>
+        isForMe(task, my_uid, inactive_lists) &&
         !completed_in_widget.includes(task.id) &&
         !(task.list_id && done_project_ids.has(task.list_id)) &&
         !isWaiting(task, open_ids),
@@ -147,6 +150,16 @@ async function rebuildSchedule() {
 
   await NotificationAdapter.cancelAll();
   await NotificationAdapter.schedule(notifications);
+}
+
+/** The shared lists where I marked myself inactive: their tasks for anyone don't remind me. */
+async function inactiveListIds(firebase_uid: string | null): Promise<Set<string>> {
+  if (!firebase_uid) return new Set();
+
+  const members = await DB.member.findMany({ selector: { firebase_uid, inactive: true, soft_deleted: { $ne: true } } });
+  if (!members.ok) return new Set();
+
+  return new Set(members.value.map((member) => member.scope_id ?? ""));
 }
 
 function reminderTime(time: string | null | undefined): string {

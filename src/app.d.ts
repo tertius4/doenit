@@ -87,6 +87,8 @@ declare global {
       // Belongs to the scope_id of a shared list (= list id)
       firebase_uid: string;
       role: "admin" | "member";
+      // Set by the member self: then only tasks assigned to them show on their home page, not those for anyone.
+      inactive?: boolean;
     }
 
     interface SyncQueueItem {
@@ -386,6 +388,8 @@ declare global {
       icon: string | null;
       color: string | null;
       members: { name: string; is_admin?: boolean; is_me?: boolean }[];
+      /** I marked myself inactive in this shared list: only my own tasks of it show on my home page. */
+      is_inactive: boolean;
     }
   }
 }

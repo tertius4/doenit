@@ -29,7 +29,19 @@
   ]}
 >
   <span class="w-full flex items-start gap-2">
-    <ListBadge icon={list.icon} color={list.color} name={list.name} />
+    <span class="relative shrink-0">
+      <ListBadge icon={list.icon} color={list.color} name={list.name} />
+      <!-- Inactive: only my own tasks of this list show on my home page. A moon on the badge, like a status dot. -->
+      {#if list.is_inactive}
+        <span
+          class="absolute -bottom-0.5 -right-0.5 h-4.5 w-4.5 rounded-full bg-surface text-muted flex items-center justify-center"
+          title={t("inactive_members")}
+        >
+          <Icon name="moon" size={12} />
+          <span class="sr-only">{t("inactive_members")}</span>
+        </span>
+      {/if}
+    </span>
     {#if list.completable}
       <span class="ml-auto font-mono font-semibold text-sm text-muted pt-0.5">{list.done_count}/{total}</span>
     {:else}

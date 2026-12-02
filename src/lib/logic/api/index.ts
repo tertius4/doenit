@@ -108,6 +108,7 @@ export default class Api {
     delete: lists.remove,
     addMember: lists.addMember,
     removeMember: lists.removeMember,
+    setInactive: lists.setInactive,
     getMembers: lists.getMembers,
     getContacts: lists.getContacts,
     getById: lists.getById,

@@ -225,7 +225,8 @@ async function initDB() {
         2: (doc) => ({ ...doc, icon: null, color: null }),
       },
     },
-    member: { schema: schema.member },
+    // Version 1 adds the optional inactive: documents are unchanged.
+    member: { schema: schema.member, migrationStrategies: { 1: (doc) => doc } },
     sync_queue: { schema: schema.sync_queue },
   });
 

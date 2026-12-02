@@ -4,8 +4,8 @@ import { isWaiting } from "$logic/chains";
 import DateUtil from "$lib/display/date-util";
 import { map, combineLatest } from "rxjs";
 import { context } from "$logic/context.svelte";
-import { compareTasks, getGroup, isDoNowTask, listIcon } from "$lib";
-import { visible$ } from "./visible";
+import { compareTasks, getGroup, isDoNowTask, isForMe, listIcon } from "$lib";
+import { inactiveLists$, visible$ } from "./visible";
 
 /**
  *
@@ -34,22 +34,24 @@ async function subscribeTaskList() {
   });
   const lists$ = DB.list.subscribe$({ selector: { soft_deleted: { $ne: true } } });
 
-  return combineLatest([tasks$, lists$]).pipe(
-    map(([tasks, lists]) => {
+  return combineLatest([tasks$, lists$, inactiveLists$()]).pipe(
+    map(([tasks, lists, inactive_lists]) => {
       /** @type {Map<string, DB.List>} */
       const list_map = new Map(lists.map((l) => [l.id, l]));
       const today = new Date();
 
       const my_uid = context.user?.firebase_uid ?? null;
       const open_ids = new Set(tasks.map((task) => task.id));
-      // Not: other people's tasks, the open tasks of a completed project (they only show in the project itself), and
-      // tasks waiting on another one.
-      const shown = tasks.filter(
-        (task) =>
-          (!task.assigned_firebase_uid || task.assigned_firebase_uid === my_uid) &&
-          !(task.list_id && list_map.get(task.list_id)?.completed_at) &&
-          !isWaiting(task, open_ids),
-      );
+      // Not: tasks that are not for me, the open tasks of a completed project (they only show in the project itself),
+      // and tasks waiting on another one.
+      const shown = [];
+      for (const task of tasks) {
+        if (!isForMe(task, my_uid, inactive_lists)) continue;
+        if (task.list_id && list_map.get(task.list_id)?.completed_at) continue;
+        if (isWaiting(task, open_ids)) continue;
+
+        shown.push(task);
+      }
       shown.sort(compareTasks);
 
       return shown.map((task) => formatTask(task, list_map, today));

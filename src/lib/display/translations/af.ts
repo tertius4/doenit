@@ -402,6 +402,11 @@ const af = {
   list_description: "Beskrywing (opsioneel)",
   list_description_too_long: "Die beskrywing is te lank",
   list_members: "Lede",
+  active_members: "Aktief",
+  inactive_members: "Onaktief",
+  inactive_members_hint: "Sien net take wat aan hul toegeken is op hul tuisblad.",
+  make_inactive: "Maak onaktief",
+  make_active: "Maak aktief",
   list_private: "Privaat",
   list_private_hint:
     "Net jy kan hierdie lys sien. Voeg 'n kontak by om dit te deel.",

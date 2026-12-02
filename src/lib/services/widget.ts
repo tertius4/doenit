@@ -3,7 +3,8 @@ import { isWaiting } from "$logic/chains";
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subscription } from "rxjs";
 import db from "$domain/db";
 import { context } from "$logic/context.svelte";
-import { compareTasks } from "$lib";
+import { compareTasks, isForMe } from "$lib";
+import { inactiveLists$ } from "$display/view/visible";
 import logger from "$display/logger";
 import toast from "$display/toast/toast.svelte";
 
@@ -39,9 +40,9 @@ export class Widget {
     this._subscription = new Subscription();
 
     this._subscription.add(
-      combineLatest([tasks$, lists$])
+      combineLatest([tasks$, lists$, inactiveLists$()])
         .pipe(debounceTime(500))
-        .subscribe(([tasks, lists]) => {
+        .subscribe(([tasks, lists, inactive_lists]) => {
           const uid = context.user?.firebase_uid ?? null;
           // The open tasks of a completed project only show in the project itself.
           const done_projects = new Set<string>();
@@ -55,7 +56,7 @@ export class Widget {
           // Send every dated task; the widget filters to "do now" against its own date, so it rolls over at midnight.
           const mine = tasks.filter(
             (t) =>
-              (!t.assigned_firebase_uid || t.assigned_firebase_uid === uid) &&
+              isForMe(t, uid, inactive_lists) &&
               (t.start_date || t.due_date) &&
               !(t.list_id && done_projects.has(t.list_id)) &&
               !isWaiting(t, open_ids),

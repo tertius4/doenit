@@ -403,6 +403,11 @@ const en: Record<keyof typeof af, string> = {
   list_description: "Description (optional)",
   list_description_too_long: "The description is too long",
   list_members: "Members",
+  active_members: "Active",
+  inactive_members: "Inactive",
+  inactive_members_hint: "Only see tasks assigned to them on their home page.",
+  make_inactive: "Make inactive",
+  make_active: "Make active",
   list_private: "Private",
   list_private_hint:
     "Only you can see this list. Add a contact to share it.",

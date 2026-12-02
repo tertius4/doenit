@@ -3,10 +3,10 @@ import { checklistLabel } from "$logic/checklist";
 import { isWaiting, orderChains, wouldCycle } from "$logic/chains";
 import DB from "$domain/db";
 import DateUtil from "$display/date-util";
-import { getGroup, INBOX_ID } from "$lib";
+import { getGroup, INBOX_ID, isForMe } from "$lib";
 import { context } from "$logic/context.svelte";
 import { combineLatest, distinctUntilChanged, map, switchMap } from "rxjs";
-import { visible$ } from "./visible";
+import { inactiveLists$, visible$ } from "./visible";
 
 /**
  * Fills `list` with the lists the current user can see. Use as `onMount(View.lists.getList(list))`.
@@ -72,12 +72,14 @@ function subscribeOptions(current_id = null) {
   const lists$ = visible$(DB.list, { selector: { soft_deleted: { $ne: true } }, sort: [{ name: "asc" }] });
   const tasks$ = visible$(DB.task, { selector: { soft_deleted: { $ne: true }, archived: { $ne: true } } });
 
-  return combineLatest([lists$, tasks$]).pipe(
-    map(([lists, tasks]) => {
+  return combineLatest([lists$, tasks$, inactiveLists$()]).pipe(
+    map(([lists, tasks, inactive_lists]) => {
+      const my_uid = context.user?.firebase_uid ?? null;
       /** @type {Map<string, number>} */
       const counts = new Map();
       for (const task of tasks) {
-        if (task.assigned_firebase_uid && task.assigned_firebase_uid !== context.user?.firebase_uid) continue;
+        if (!isForMe(task, my_uid, inactive_lists)) continue;
+
         const list_id = task.list_id || INBOX_ID;
         counts.set(list_id, (counts.get(list_id) || 0) + 1);
       }
@@ -179,11 +181,13 @@ function subscribeListList(list_id) {
       return visible.map((list) => {
         /** @type {AL.ListListItem["members"]} */
         const formatted_names = [];
+        let is_inactive = false;
 
         for (const member of (list.scope_id && members_map.get(list.scope_id)) || []) {
           const is_admin = member.role === "admin";
           if (my_uid && member.firebase_uid === my_uid) {
             formatted_names.push({ name: t("you"), is_admin, is_me: true });
+            is_inactive = !!member.inactive;
             continue;
           }
 
@@ -206,6 +210,7 @@ function subscribeListList(list_id) {
           completed_at: list.completed_at ?? null,
           icon: list.icon ?? null,
           color: list.color ?? null,
+          is_inactive,
           members: formatted_names.sort((a, b) => {
             if (a.is_me && !b.is_me) return -1;
             if (!a.is_me && b.is_me) return 1;
