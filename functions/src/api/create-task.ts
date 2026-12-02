@@ -28,6 +28,7 @@ export async function createTask(access: Access, body: unknown): Promise<Result<
     list_id,
     assigned_firebase_uid,
     photo_ids: [],
+    after_task_id: null,
     // Personal documents keep scope_id null; a shared list's tasks carry its scope.
     scope_id: scope_id === access.personal_scope ? null : scope_id,
     owner_id: access.uid,

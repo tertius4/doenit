@@ -84,6 +84,8 @@ async function getTaskByIdHandler(task_id) {
     const task = JSON.parse(JSON.stringify(task_result.value));
     if (!task) return { ok: false, error: t("task_not_found") };
 
+    task.after_task_id ??= null;
+
     return { ok: true, value: task };
   } catch (error) {
     logger.error("Error fetching task by ID:", error);

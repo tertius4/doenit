@@ -1,0 +1,102 @@
+[debug] [2026-12-02T14:40:08.806Z] ----------------------------------------------------------------------
+[debug] [2026-12-02T14:40:08.808Z] Command:       /home/tertius/.nvm/versions/node/v24.18.1/bin/node /home/tertius/.nvm/versions/node/v24.18.1/bin/firebase deploy --only functions --project default
+[debug] [2026-12-02T14:40:08.808Z] CLI Version:   15.32.1
+[debug] [2026-12-02T14:40:08.808Z] Platform:      linux
+[debug] [2026-12-02T14:40:08.808Z] Node Version:  v24.18.1
+[debug] [2026-12-02T14:40:08.808Z] Detected Agent: unknown
+[debug] [2026-12-02T14:40:08.808Z] Time:          Wed Dec 02 2026 16:40:08 GMT+0200 (South Africa Standard Time)
+[debug] [2026-12-02T14:40:08.808Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-02T14:40:09.529Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-02T14:40:09.529Z] > authorizing via signed-in user (tertiusvniekerk@gmail.com)
+[debug] [2026-12-02T14:40:09.530Z] [iam] checking project doenit2 for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]
+[debug] [2026-12-02T14:40:09.538Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:09.538Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:09.539Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/doenit2:testIamPermissions [none]
+[debug] [2026-12-02T14:40:09.539Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/doenit2:testIamPermissions  x-goog-user-project=doenit2
+[debug] [2026-12-02T14:40:09.540Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/doenit2:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2026-12-02T14:40:11.743Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/doenit2:testIamPermissions 200
+[debug] [2026-12-02T14:40:11.743Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/doenit2:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2026-12-02T14:40:11.744Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:11.744Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:11.745Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/doenit2/serviceAccounts/doenit2@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2026-12-02T14:40:11.745Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/doenit2/serviceAccounts/doenit2@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2026-12-02T14:40:14.186Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/doenit2/serviceAccounts/doenit2@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2026-12-02T14:40:14.186Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/doenit2/serviceAccounts/doenit2@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[info] 
+[info] === Deploying to 'doenit2'...
+[info] 
+[info] i  deploying functions 
+[info] Running command: npm --prefix "$RESOURCE_DIR" run build
+[info] ✔  functions: Finished running predeploy script. 
+[debug] [2026-12-02T14:40:19.996Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:19.996Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:19.997Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/doenit2 [none]
+[debug] [2026-12-02T14:40:22.024Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/doenit2 200
+[debug] [2026-12-02T14:40:22.025Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/doenit2 {"projectNumber":"546887238633","projectId":"doenit2","lifecycleState":"ACTIVE","name":"Doenit","labels":{"firebase":"enabled","firebase-core":"disabled"},"createTime":"2025-06-27T17:13:11.903356Z"}
+[info] i  functions: preparing codebase default for deployment 
+[info] i  functions: ensuring required API cloudfunctions.googleapis.com is enabled... 
+[info] i  functions: ensuring required API cloudbuild.googleapis.com is enabled... 
+[info] i  artifactregistry: ensuring required API artifactregistry.googleapis.com is enabled... 
+[debug] [2026-12-02T14:40:22.028Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:22.029Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:22.029Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/doenit2/adminSdkConfig [none]
+[debug] [2026-12-02T14:40:23.403Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/doenit2/adminSdkConfig 200
+[debug] [2026-12-02T14:40:23.403Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/doenit2/adminSdkConfig {"projectId":"doenit2","databaseURL":"https://doenit2-default-rtdb.europe-west1.firebasedatabase.app","storageBucket":"doenit2.firebasestorage.app"}
+[debug] [2026-12-02T14:40:23.404Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:23.404Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:23.404Z] >>> [apiv2][query] GET https://runtimeconfig.googleapis.com/v1beta1/projects/doenit2/configs [none]
+[debug] [2026-12-02T14:40:24.632Z] <<< [apiv2][status] GET https://runtimeconfig.googleapis.com/v1beta1/projects/doenit2/configs 200
+[debug] [2026-12-02T14:40:24.633Z] <<< [apiv2][body] GET https://runtimeconfig.googleapis.com/v1beta1/projects/doenit2/configs {}
+[debug] [2026-12-02T14:40:24.635Z] Validating nodejs source
+[debug] [2026-12-02T14:40:25.716Z] > [functions] package.json contents: {
+  "name": "functions",
+  "version": "1.0.0",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "shell": "npm run build && firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "NODE_ENV=production firebase use default && tsc && firebase deploy --only functions",
+    "deploy-dev": "NODE_ENV=development firebase use dev && tsc && firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "firebase-admin": "^13.4.0",
+    "firebase-functions": "^7.4.0",
+    "googleapis": "^166.0.0"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.2",
+    "@types/node": "^24.0.10",
+    "typescript": "^5.8.3"
+  }
+}
+[debug] [2026-12-02T14:40:25.716Z] Building nodejs source
+[info] i  functions: Loading and analyzing source code for codebase default to determine what to deploy 
+[debug] [2026-12-02T14:40:25.718Z] Could not find functions.yaml. Must use http discovery
+[debug] [2026-12-02T14:40:25.740Z] Found firebase-functions binary at '/home/tertius/Documents/persoonlik/repos/doenit/functions/node_modules/.bin/firebase-functions'
+[info] Serving at port 8694
+
+[info] {"severity":"INFO","message":"Initializing Firebase app"}
+
+[info] {"severity":"INFO","message":"Firebase project: doenit2"}
+
+[debug] [2026-12-02T14:40:26.533Z] Got response from /__/functions.yaml {"specVersion":"v1alpha1","endpoints":{"api":{"availableMemoryMb":256,"timeoutSeconds":10,"minInstances":null,"maxInstances":2,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["africa-south1"],"labels":{},"httpsTrigger":{"invoker":["public"]},"entryPoint":"api"},"deleteAccount":{"availableMemoryMb":256,"timeoutSeconds":30,"minInstances":null,"maxInstances":1,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["africa-south1"],"labels":{},"httpsTrigger":{"invoker":["public"]},"entryPoint":"deleteAccount"},"sendEmailInvite":{"availableMemoryMb":256,"timeoutSeconds":15,"minInstances":null,"maxInstances":1,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["africa-south1"],"secretEnvironmentVariables":[{"key":"RESEND_API_KEY"}],"labels":{},"httpsTrigger":{"invoker":["public"]},"entryPoint":"sendEmailInvite"},"sendPushOnNotification":{"availableMemoryMb":null,"timeoutSeconds":null,"minInstances":null,"maxInstances":null,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["africa-south1"],"labels":{},"eventTrigger":{"eventType":"google.cloud.firestore.document.v1.created","eventFilters":{"database":"doenitdb","namespace":"(default)"},"eventFilterPathPatterns":{"document":"users/{uid}/notifications/{notification_id}"},"retry":false},"entryPoint":"sendPushOnNotification"},"photoUrl":{"availableMemoryMb":256,"timeoutSeconds":10,"minInstances":null,"maxInstances":5,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["africa-south1"],"labels":{},"httpsTrigger":{"invoker":["public"]},"entryPoint":"photoUrl"},"cleanupPhotosWeekly":{"availableMemoryMb":512,"timeoutSeconds":540,"minInstances":null,"maxInstances":null,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["africa-south1"],"labels":{},"scheduleTrigger":{"schedule":"every sunday 03:00","retryConfig":{},"timeZone":"Africa/Johannesburg"},"entryPoint":"cleanupPhotosWeekly"},"cancelSubscription":{"availableMemoryMb":null,"timeoutSeconds":null,"minInstances":null,"maxInstances":null,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","labels":{},"httpsTrigger":{},"entryPoint":"cancelSubscription"},"verifySubscription":{"availableMemoryMb":null,"timeoutSeconds":null,"minInstances":null,"maxInstances":null,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","labels":{},"httpsTrigger":{},"entryPoint":"verifySubscription"}},"params":[{"type":"secret","name":"RESEND_API_KEY"}],"requiredAPIs":[{"api":"cloudscheduler.googleapis.com","reason":"Needed for scheduled functions."}],"extensions":{}}
+[debug] [2026-12-02T14:40:29.591Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:29.591Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:29.591Z] >>> [apiv2][query] GET https://cloudfunctions.googleapis.com/v1/projects/doenit2/locations/-/functions [none]
+[debug] [2026-12-02T14:40:31.309Z] <<< [apiv2][status] GET https://cloudfunctions.googleapis.com/v1/projects/doenit2/locations/-/functions 200
+[debug] [2026-12-02T14:40:31.310Z] <<< [apiv2][body] GET https://cloudfunctions.googleapis.com/v1/projects/doenit2/locations/-/functions {}
+[debug] [2026-12-02T14:40:31.311Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:31.311Z] Checked if tokens are valid: true, expires at: 1796225982160
+[debug] [2026-12-02T14:40:31.311Z] >>> [apiv2][query] GET https://cloudfunctions.googleapis.com/v2/projects/doenit2/locations/-/functions filter=environment%3D%22GEN_2%22
