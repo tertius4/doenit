@@ -75,7 +75,7 @@ Elkeen kom op meer as een plek voor (`android/app/build.gradle`, twee keer in `i
 
 ```bash
 npm run bump             # bou-nommer +1 (208 -> 209), weergawe bly dieselfde
-npm run bump -- 2.1.0    # bou-nommer +1 en weergawe word 2.1.0
+npm run bump -- 2.1.1    # bou-nommer +1 en weergawe word 2.1.1
 npm run app 5            # dieselfde as `npm run bump`
 ```
 

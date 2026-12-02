@@ -2,7 +2,7 @@
 # Bumps the build number everywhere it is declared, and optionally the marketing version.
 #
 #   tools/bump-version.sh          build number +1, marketing version unchanged
-#   tools/bump-version.sh 2.1.0    build number +1 and marketing version -> 2.1.0
+#   tools/bump-version.sh 2.1.1    build number +1 and marketing version -> 2.1.1
 #
 # Every store upload needs a higher build number than the last one, even for identical code:
 # Google Play rejects a repeated versionCode, App Store Connect a repeated CFBundleVersion.
@@ -32,7 +32,7 @@ done
 
 NEW_VERSION=${1:-}
 [[ -z $NEW_VERSION || $NEW_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
-    || fail "Invalid version '$NEW_VERSION'. Expected MAJOR.MINOR.PATCH, for example 2.1.0"
+    || fail "Invalid version '$NEW_VERSION'. Expected MAJOR.MINOR.PATCH, for example 2.1.1"
 
 # --- Read what is there now. The pbxproj is OpenStep format, not XML, so grep rather than a
 # plist parser. versionName is matched with trailing whitespace so versionNameSuffix cannot match.

@@ -125,7 +125,7 @@ view_logs() {
 
 # 5) Verhoog die bou-nommer oral waar dit verklaar word (Android, iOS).
 # Elke winkel-oplaai benodig 'n hoër bou-nommer as die vorige een, selfs vir dieselfde kode.
-# Om ook die weergawe te verander: npm run bump -- 2.1.0
+# Om ook die weergawe te verander: npm run bump -- 2.1.1
 bump_version() {
     run ./tools/bump-version.sh
 }
